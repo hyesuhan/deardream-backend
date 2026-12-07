@@ -33,6 +33,8 @@ public enum ErrorStatus implements BaseErrorCode {
     _UNSUPPORTED_MEDIA_TYPE(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "415", "지원하지 않는 미디어 타입입니다."),
     _TOO_MANY_REQUESTS(HttpStatus.TOO_MANY_REQUESTS, "429", "요청이 너무 많습니다. 잠시 후 다시 시도하세요."),
     _SERVICE_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "503", "서비스를 사용할 수 없습니다. 점검 중일 수 있습니다."),
+    _BAD_GATEWAY(HttpStatus.BAD_GATEWAY, "502", "외부 서비스로부터 올바르지 않은 응답을 받았습니다."),
+    _GATEWAY_TIMEOUT(HttpStatus.GATEWAY_TIMEOUT, "504", "외부 서비스 응답이 지연되고 있습니다. 잠시 후 다시 시도해주세요."),
     _IMAGE_SIZE_EXCEEDED(HttpStatus.PAYLOAD_TOO_LARGE, "413", "이미지 크기가 너무 큽니다. 최대 1MB까지 가능합니다."),
     _FILE_EXTENSION_ERROR(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "415", "지원하지 않는 파일 확장자입니다. (pdf, jpg, jpeg, png)"),
 

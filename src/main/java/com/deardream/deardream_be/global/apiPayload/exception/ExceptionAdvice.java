@@ -5,6 +5,7 @@ import com.deardream.deardream_be.global.apiPayload.code.errorDto.ReasonDTO;
 import com.deardream.deardream_be.global.apiPayload.code.status.ErrorStatus;
 import io.swagger.v3.oas.annotations.Hidden;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpHeaders;
@@ -31,7 +32,7 @@ public class ExceptionAdvice extends ResponseEntityExceptionHandler {
     @ExceptionHandler
     public ResponseEntity<Object> validation(ConstraintViolationException e, WebRequest request) {
         String errorMessage = e.getConstraintViolations().stream()
-                .map(constraintViolation -> constraintViolation.getMessage())
+                .map(ConstraintViolation::getMessage)
                 .findFirst()
                 .orElseThrow(() -> new RuntimeException("ConstraintViolationException 추출 도중 에러 발생"));
 
@@ -45,7 +46,7 @@ public class ExceptionAdvice extends ResponseEntityExceptionHandler {
 
         Map<String, String> errors = new LinkedHashMap<>();
 
-        e.getBindingResult().getFieldErrors().stream()
+        e.getBindingResult().getFieldErrors()
                 .forEach(fieldError -> {
                     String fieldName = fieldError.getField();
                     String errorMessage = Optional.ofNullable(fieldError.getDefaultMessage()).orElse("");
@@ -111,12 +112,11 @@ public class ExceptionAdvice extends ResponseEntityExceptionHandler {
     private ResponseEntity<Object> handleExceptionInternalConstraint(Exception e, ErrorStatus errorCommonStatus,
                                                                      HttpHeaders headers, WebRequest request) {
 
-        String errorMessage = e.getMessage(); // 기본적으로 Exception의 메시지 사용
+        String errorMessage = e.getMessage();
 
-        // 만약 ConstraintViolationException이면, 좀 더 친절하게 메시지 추출
         if (e instanceof ConstraintViolationException cve) {
             errorMessage = cve.getConstraintViolations().stream()
-                    .map(constraintViolation -> constraintViolation.getMessage())
+                    .map(ConstraintViolation::getMessage)
                     .findFirst()
                     .orElse("ConstraintViolationException 발생");
         }

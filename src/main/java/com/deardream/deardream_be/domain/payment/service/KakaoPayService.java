@@ -8,6 +8,7 @@ import com.deardream.deardream_be.domain.payment.Payment;
 import com.deardream.deardream_be.domain.payment.PaymentRepository;
 import com.deardream.deardream_be.domain.payment.PaymentStatus;
 import com.deardream.deardream_be.domain.payment.dto.KakaoApproveResponse;
+import com.deardream.deardream_be.domain.payment.dto.KakaoOrderStatusResponse;
 import com.deardream.deardream_be.domain.payment.dto.KakaoReadyResponse;
 import com.deardream.deardream_be.domain.payment.dto.request.KakaoCancelRequest;
 import com.deardream.deardream_be.domain.payment.dto.request.KakaoCancelSubscription;
@@ -20,6 +21,7 @@ import com.deardream.deardream_be.domain.auth.exception.AuthErrorCode;
 import com.deardream.deardream_be.domain.family.exception.FamilyErrorCode;
 import com.deardream.deardream_be.domain.payment.util.KakaoPayRedirectUriList;
 import com.deardream.deardream_be.domain.user.repository.UserRepository;
+import com.deardream.deardream_be.global.apiPayload.code.status.ErrorStatus;
 import com.deardream.deardream_be.global.apiPayload.exception.GeneralException;
 import com.deardream.deardream_be.global.config.KakaoPayConfig;
 import lombok.RequiredArgsConstructor;
@@ -27,9 +29,11 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestTemplate;
 
 import java.time.LocalDateTime;
@@ -45,11 +49,21 @@ public class KakaoPayService {
     private static final int HOME_SUBSCRIPTION_AMOUNT = 8900;
     private static final String ITEM_NAME = "가정배송";
 
+    private static final int CONNECT_TIMEOUT_MS = 3000;
+    private static final int READ_TIMEOUT_MS = 10000;
+
     private final KakaoPayConfig kakaoPayConfig;
     private final FamilyRepository familyRepository;
     private final PaymentRepository paymentRepository;
     private final UserRepository userRepository;
-    private final RestTemplate restTemplate = new RestTemplate();
+    private final RestTemplate restTemplate = createRestTemplate();
+
+    private static RestTemplate createRestTemplate() {
+        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(CONNECT_TIMEOUT_MS);
+        factory.setReadTimeout(READ_TIMEOUT_MS);
+        return new RestTemplate(factory);
+    }
 
     private HttpHeaders getHeaders() {
         HttpHeaders headers = new HttpHeaders();
@@ -98,8 +112,6 @@ public class KakaoPayService {
         HttpEntity<Map<String, Object>> kakaoRequest = new HttpEntity<>(parameters, this.getHeaders());
 
         log.info("카카오페이 결제 준비 요청 헤더: {}", kakaoRequest.getHeaders());
-
-        RestTemplate restTemplate = new RestTemplate();
 
         KakaoReadyResponse response = restTemplate.postForObject(
                 "https://open-api.kakaopay.com/online/v1/payment/ready",
@@ -150,18 +162,21 @@ public class KakaoPayService {
         parameters.put("partner_user_id", String.valueOf(payment.getFamilyId())); // 실제 가족 ID로 교체
         parameters.put("pg_token", pgToken); // 결제 승인 토큰
 
-        // parameter headers
         HttpEntity<Map<String, String>> request = new HttpEntity<>(parameters, this.getHeaders());
 
         log.info("카카오페이 결제 승인 요청: {}", parameters);
 
-        RestTemplate restTemplate = new RestTemplate();
-
-        KakaoApproveResponse response = restTemplate.postForObject(
-                "https://open-api.kakaopay.com/online/v1/payment/approve",
-                request,
-                KakaoApproveResponse.class
-        );
+        KakaoApproveResponse response;
+        try {
+            response = restTemplate.postForObject(
+                    "https://open-api.kakaopay.com/online/v1/payment/approve",
+                    request,
+                    KakaoApproveResponse.class
+            );
+        } catch (ResourceAccessException networkError) {
+            log.warn("카카오페이 승인 응답 타임아웃/네트워크 오류 - 상태 조회로 재확인합니다: tid={}", tid, networkError);
+            response = confirmApprovalByStatusInquiry(tid);
+        }
 
         log.info("카카오페이 결제 승인 응답: {}", response);
 
@@ -174,6 +189,48 @@ public class KakaoPayService {
         familyRepository.save(family);
 
         return response;
+    }
+
+    private KakaoApproveResponse confirmApprovalByStatusInquiry(String tid) {
+        Map<String, String> parameters = new HashMap<>();
+        parameters.put("cid", kakaoPayConfig.getCid());
+        parameters.put("tid", tid);
+
+        HttpEntity<Map<String, String>> request = new HttpEntity<>(parameters, this.getHeaders());
+
+        KakaoOrderStatusResponse status;
+        try {
+            status = restTemplate.postForObject(
+                    "https://open-api.kakaopay.com/online/v1/payment/order",
+                    request,
+                    KakaoOrderStatusResponse.class
+            );
+        } catch (Exception inquiryError) {
+            log.error("카카오페이 상태 조회마저 실패했습니다: tid={}", tid, inquiryError);
+            throw new GeneralException(ErrorStatus._GATEWAY_TIMEOUT);
+        }
+
+        if (status == null || !"SUCCESS_PAYMENT".equals(status.getStatus())) {
+            log.error("카카오페이 상태 조회 결과 결제가 완료되지 않았습니다: tid={}, status={}",
+                    tid, status == null ? null : status.getStatus());
+            throw new GeneralException(ErrorStatus._GATEWAY_TIMEOUT);
+        }
+
+        log.info("상태 조회로 결제 완료가 확인되었습니다: tid={}", tid);
+
+        return KakaoApproveResponse.builder()
+                .aid(status.getAid())
+                .tid(status.getTid())
+                .cid(status.getCid())
+                .sid(status.getSid())
+                .partner_order_id(status.getPartner_order_id())
+                .partner_user_id(status.getPartner_user_id())
+                .payment_method_type(status.getPayment_method_type())
+                .amount(status.getAmount())
+                .item_name(status.getItem_name())
+                .created_at(status.getCreated_at())
+                .approved_at(status.getApproved_at())
+                .build();
     }
 
     // 정기 결제
