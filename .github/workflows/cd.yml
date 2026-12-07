@@ -1,0 +1,39 @@
+name: CD
+
+# CI가 main에서 성공으로 끝났을 때만 실행 — 테스트 통과 못 한 코드가 배포되는 경로 자체를 차단.
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
+
+jobs:
+  deploy:
+    if: github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+
+    steps:
+      # CD는 재빌드하지 않고 CI가 만든 jar를 그대로 받아서 배포한다 (build once, promote).
+      - name: Download jar artifact from CI run
+        uses: actions/download-artifact@v4
+        with:
+          name: app-jar
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ github.event.workflow_run.id }}
+
+      - name: Copy jar to server
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.OCI_HOST }}
+          username: ${{ secrets.OCI_SSH_USER }}
+          key: ${{ secrets.OCI_SSH_KEY }}
+          source: "app.jar"
+          target: "/home/ubuntu/app"
+
+      - name: Restart service
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.OCI_HOST }}
+          username: ${{ secrets.OCI_SSH_USER }}
+          key: ${{ secrets.OCI_SSH_KEY }}
+          script: sudo systemctl restart deardream
