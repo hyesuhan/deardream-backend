@@ -1,4 +1,4 @@
-package com.deardream.deardream_be.domain.common;
+package com.deardream.deardream_be.global.aop;
 
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.ProceedingJoinPoint;

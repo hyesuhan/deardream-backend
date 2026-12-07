@@ -1,4 +1,4 @@
-package com.deardream.deardream_be.domain.common;
+package com.deardream.deardream_be.global.aop;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
