@@ -7,6 +7,8 @@ import com.deardream.deardream_be.global.common.BaseEntity;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
+import org.hibernate.annotations.SQLDelete;
+import org.hibernate.annotations.SQLRestriction;
 import org.springframework.cglib.core.Local;
 import org.springframework.data.annotation.CreatedDate;
 
@@ -20,6 +22,8 @@ import java.time.ZoneId;
 @NoArgsConstructor
 @AllArgsConstructor
 @Table(name = "payment")
+@SQLDelete(sql = "UPDATE payment SET deleted_at = NOW() WHERE id = ?")
+@SQLRestriction("deleted_at IS NULL")
 public class Payment extends BaseEntity {
 
     // 가맹점 주문 고유 번호

@@ -9,6 +9,8 @@ import com.deardream.deardream_be.global.common.BaseEntity;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
+import org.hibernate.annotations.SQLDelete;
+import org.hibernate.annotations.SQLRestriction;
 
 import java.time.LocalDate;
 
@@ -18,6 +20,8 @@ import java.time.LocalDate;
 @AllArgsConstructor
 @Builder
 @Table(name = "`user`")
+@SQLDelete(sql = "UPDATE `user` SET deleted_at = NOW() WHERE id = ?")
+@SQLRestriction("deleted_at IS NULL")
 public class User extends BaseEntity {
 
     @Id
