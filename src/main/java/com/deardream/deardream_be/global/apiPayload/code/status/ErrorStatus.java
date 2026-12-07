@@ -1,7 +1,7 @@
 package com.deardream.deardream_be.global.apiPayload.code.status;
 
 import com.deardream.deardream_be.global.apiPayload.code.BaseErrorCode;
-import com.deardream.deardream_be.global.apiPayload.code.errorDto.ErrorReasonDTO;
+import com.deardream.deardream_be.global.apiPayload.code.errorDto.ReasonDTO;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import org.springframework.http.HttpStatus;
@@ -97,8 +97,8 @@ public enum ErrorStatus implements BaseErrorCode {
     private final String message;
 
     @Override
-    public ErrorReasonDTO getReason() {
-        return ErrorReasonDTO.builder()
+    public ReasonDTO getReason() {
+        return ReasonDTO.builder()
                 .message(message)
                 .code(code)
                 .isSuccess(false)
@@ -106,8 +106,8 @@ public enum ErrorStatus implements BaseErrorCode {
     }
 
     @Override
-    public ErrorReasonDTO getReasonHttpStatus() {
-        return ErrorReasonDTO.builder()
+    public ReasonDTO getReasonHttpStatus() {
+        return ReasonDTO.builder()
                 .message(message)
                 .code(code)
                 .isSuccess(false)

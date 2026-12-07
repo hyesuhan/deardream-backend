@@ -1,7 +1,7 @@
 package com.deardream.deardream_be.global.apiPayload.exception;
 
-import com.deardream.deardream_be.global.apiPayload.ApiResponse;
-import com.deardream.deardream_be.global.apiPayload.code.errorDto.ErrorReasonDTO;
+import com.deardream.deardream_be.global.apiPayload.ErrorResponse;
+import com.deardream.deardream_be.global.apiPayload.code.errorDto.ReasonDTO;
 import com.deardream.deardream_be.global.apiPayload.code.status.ErrorStatus;
 import io.swagger.v3.oas.annotations.Hidden;
 import jakarta.servlet.http.HttpServletRequest;
@@ -65,15 +65,14 @@ public class ExceptionAdvice extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(value = GeneralException.class)
     public ResponseEntity onThrowException(GeneralException generalException, HttpServletRequest request) {
-        ErrorReasonDTO errorReasonHttpStatus = generalException.getErrorReasonHttpStatus();
+        ReasonDTO errorReasonHttpStatus = generalException.getErrorReasonHttpStatus();
         return handleExceptionInternal(generalException,errorReasonHttpStatus,null,request);
     }
 
-    private ResponseEntity<Object> handleExceptionInternal(Exception e, ErrorReasonDTO reason,
+    private ResponseEntity<Object> handleExceptionInternal(Exception e, ReasonDTO reason,
                                                            HttpHeaders headers, HttpServletRequest request) {
 
-        ApiResponse<Object> body = ApiResponse.onFailure(reason.getCode(),reason.getMessage(),null);
-//        e.printStackTrace();
+        ErrorResponse<Object> body = ErrorResponse.of(reason.getCode(), reason.getMessage(), null, request.getRequestURI());
 
         WebRequest webRequest = new ServletWebRequest(request);
         return super.handleExceptionInternal(
@@ -87,7 +86,7 @@ public class ExceptionAdvice extends ResponseEntityExceptionHandler {
 
     private ResponseEntity<Object> handleExceptionInternalFalse(Exception e, ErrorStatus errorCommonStatus,
                                                                 HttpHeaders headers, HttpStatus status, WebRequest request, String errorPoint) {
-        ApiResponse<Object> body = ApiResponse.onFailure(errorCommonStatus.getCode(), errorCommonStatus.getMessage(), errorPoint);
+        ErrorResponse<Object> body = ErrorResponse.of(errorCommonStatus.getCode(), errorCommonStatus.getMessage(), errorPoint, extractPath(request));
         return super.handleExceptionInternal(
                 e,
                 body,
@@ -99,7 +98,7 @@ public class ExceptionAdvice extends ResponseEntityExceptionHandler {
 
     private ResponseEntity<Object> handleExceptionInternalArgs(Exception e, HttpHeaders headers, ErrorStatus errorCommonStatus,
                                                                WebRequest request, Map<String, String> errorArgs) {
-        ApiResponse<Object> body = ApiResponse.onFailure(errorCommonStatus.getCode(),errorCommonStatus.getMessage(),errorArgs);
+        ErrorResponse<Object> body = ErrorResponse.of(errorCommonStatus.getCode(), errorCommonStatus.getMessage(), errorArgs, extractPath(request));
         return super.handleExceptionInternal(
                 e,
                 body,
@@ -108,19 +107,6 @@ public class ExceptionAdvice extends ResponseEntityExceptionHandler {
                 request
         );
     }
-
-//    private ResponseEntity<Object> handleExceptionInternalConstraint(Exception e, ErrorStatus errorCommonStatus,
-//                                                                     HttpHeaders headers, WebRequest request) {
-//        ApiResponse<Object> body = ApiResponse.onFailure(errorCommonStatus.getCode(), errorCommonStatus.getMessage(), null);
-//        return super.handleExceptionInternal(
-//                e,
-//                body,
-//                headers,
-//                errorCommonStatus.getHttpStatus(),
-//                request
-//        );
-//    }
-
 
     // 테스트 위한 코드
     private ResponseEntity<Object> handleExceptionInternalConstraint(Exception e, ErrorStatus errorCommonStatus,
@@ -136,7 +122,7 @@ public class ExceptionAdvice extends ResponseEntityExceptionHandler {
                     .orElse("ConstraintViolationException 발생");
         }
 
-        ApiResponse<Object> body = ApiResponse.onFailure(errorCommonStatus.getCode(), errorCommonStatus.getMessage(), errorMessage);
+        ErrorResponse<Object> body = ErrorResponse.of(errorCommonStatus.getCode(), errorCommonStatus.getMessage(), errorMessage, extractPath(request));
         return super.handleExceptionInternal(
                 e,
                 body,
@@ -144,5 +130,12 @@ public class ExceptionAdvice extends ResponseEntityExceptionHandler {
                 errorCommonStatus.getHttpStatus(),
                 request
         );
+    }
+
+    private String extractPath(WebRequest request) {
+        if (request instanceof ServletWebRequest servletWebRequest) {
+            return servletWebRequest.getRequest().getRequestURI();
+        }
+        return request.getDescription(false);
     }
 }

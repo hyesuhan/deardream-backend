@@ -2,3 +2,7 @@ spring:
   profiles:
     active:
       - prod
+
+logging:
+  pattern:
+    level: "%5p [traceId=%X{traceId}]"

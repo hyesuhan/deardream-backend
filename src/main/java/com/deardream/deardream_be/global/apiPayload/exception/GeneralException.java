@@ -1,7 +1,7 @@
 package com.deardream.deardream_be.global.apiPayload.exception;
 
 import com.deardream.deardream_be.global.apiPayload.code.BaseErrorCode;
-import com.deardream.deardream_be.global.apiPayload.code.errorDto.ErrorReasonDTO;
+import com.deardream.deardream_be.global.apiPayload.code.errorDto.ReasonDTO;
 import lombok.Getter;
 
 @Getter
@@ -19,11 +19,11 @@ public class GeneralException extends RuntimeException{
         this.code = code;
     }
 
-    public ErrorReasonDTO getErrorReason(){
+    public ReasonDTO getErrorReason(){
         return this.code.getReason();
     }
 
-    public ErrorReasonDTO getErrorReasonHttpStatus(){
+    public ReasonDTO getErrorReasonHttpStatus(){
         return this.code.getReasonHttpStatus();
     }
 }
