@@ -39,3 +39,6 @@ out/
 
 ### yml files ###
 application-dev.yml
+
+### Docs ###
+docs/

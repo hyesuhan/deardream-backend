@@ -8,7 +8,6 @@ import com.deardream.deardream_be.domain.jwt.CustomUserDetails;
 import com.deardream.deardream_be.global.apiPayload.ApiResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;
-import org.springframework.context.annotation.Profile;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
