@@ -6,10 +6,6 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import org.springframework.http.HttpStatus;
 
-/**
- * 특정 도메인에 속하지 않는 공통 에러(HTTP 레벨 범용 에러, 파일/이미지 업로드 인프라 공통 에러)만 둔다.
- * 도메인 전용 에러는 각 domain/{feature}/exception/{Feature}ErrorCode.java 를 사용한다.
- */
 @Getter
 @AllArgsConstructor
 public enum ErrorStatus implements BaseErrorCode {
