@@ -1,5 +1,9 @@
 package com.deardream.deardream_be.domain.payment.service;
 
+import com.deardream.deardream_be.domain.family.exception.FamilyErrorCode;
+import com.deardream.deardream_be.domain.recipient.exception.RecipientErrorCode;
+import com.deardream.deardream_be.domain.user.exception.UserErrorCode;
+
 import com.deardream.deardream_be.domain.family.entity.Family;
 import com.deardream.deardream_be.domain.family.repository.FamilyRepository;
 import com.deardream.deardream_be.domain.institution.DeliveryType;
@@ -13,7 +17,6 @@ import com.deardream.deardream_be.domain.recipient.entity.Recipient;
 import com.deardream.deardream_be.domain.user.entity.User;
 import com.deardream.deardream_be.domain.user.repository.UserRepository;
 import com.deardream.deardream_be.global.apiPayload.code.BaseCode;
-import com.deardream.deardream_be.global.apiPayload.code.status.ErrorStatus;
 import com.deardream.deardream_be.global.apiPayload.exception.GeneralException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -40,7 +43,7 @@ public class PaymentService {
     public List<SubscriptionDto> getSubscriptions(Long familyId) {
 
         Family family = familyRepository.findById(familyId)
-                .orElseThrow(() -> new GeneralException(ErrorStatus._FAMILY_NOT_FOUND));
+                .orElseThrow(() -> new GeneralException(FamilyErrorCode._FAMILY_NOT_FOUND));
 
         List<Payment> payments = paymentRepository.findAllByFamilyId(family.getId());
 
@@ -57,12 +60,12 @@ public class PaymentService {
 
     public PlanResponseDto getPlanStatus(Long familyId) {
         Family family = familyRepository.findById(familyId)
-                .orElseThrow(() -> new GeneralException(ErrorStatus._FAMILY_NOT_FOUND));
+                .orElseThrow(() -> new GeneralException(FamilyErrorCode._FAMILY_NOT_FOUND));
 
         Recipient recipient = family.getRecipient();
 
         if(recipient == null) {
-           throw new GeneralException(ErrorStatus._RECIPIENT_NOT_FOUND);
+           throw new GeneralException(RecipientErrorCode._RECIPIENT_NOT_FOUND);
         }
 
         DeliveryType status = recipient.getDeliveryType();
@@ -77,10 +80,10 @@ public class PaymentService {
     @Transactional
     public void rejoinByInstitution(Long familyId) {
         Family family = familyRepository.findById(familyId)
-                .orElseThrow(() -> new GeneralException(ErrorStatus._FAMILY_NOT_FOUND));
+                .orElseThrow(() -> new GeneralException(FamilyErrorCode._FAMILY_NOT_FOUND));
 
         if (family.getIsActive()) {
-            throw new GeneralException(ErrorStatus._SUBSCRIPTION_IS_ALREADY_ACTIVE);
+            throw new GeneralException(PaymentErrorCode._SUBSCRIPTION_IS_ALREADY_ACTIVE);
         }
 
         family.setFamilyActive();
@@ -89,10 +92,10 @@ public class PaymentService {
     @Transactional
     public void deActiveInstitution(Long userId) {
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new GeneralException(ErrorStatus._USER_NOT_FOUND));
+                .orElseThrow(() -> new GeneralException(UserErrorCode._USER_NOT_FOUND));
 
         Family family = familyRepository.findByLeaderId(user.getId())
-                .orElseThrow(() -> new GeneralException(ErrorStatus._FAMILY_NOT_FOUND));
+                .orElseThrow(() -> new GeneralException(FamilyErrorCode._FAMILY_NOT_FOUND));
 
         family.setFamilyDeActive();
     }

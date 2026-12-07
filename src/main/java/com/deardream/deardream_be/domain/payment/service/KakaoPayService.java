@@ -16,9 +16,10 @@ import com.deardream.deardream_be.domain.payment.dto.response.KakaoSubscriptionI
 import com.deardream.deardream_be.domain.payment.dto.response.KakaoSubscriptionResponse;
 import com.deardream.deardream_be.domain.payment.exception.PaymentErrorCode;
 import com.deardream.deardream_be.domain.payment.exception.PaymentException;
+import com.deardream.deardream_be.domain.auth.exception.AuthErrorCode;
+import com.deardream.deardream_be.domain.family.exception.FamilyErrorCode;
 import com.deardream.deardream_be.domain.payment.util.KakaoPayRedirectUriList;
 import com.deardream.deardream_be.domain.user.repository.UserRepository;
-import com.deardream.deardream_be.global.apiPayload.code.status.ErrorStatus;
 import com.deardream.deardream_be.global.apiPayload.exception.GeneralException;
 import com.deardream.deardream_be.global.config.KakaoPayConfig;
 import lombok.RequiredArgsConstructor;
@@ -67,14 +68,14 @@ public class KakaoPayService {
 
         if(!KakaoPayRedirectUriList.getAllowedRedirectUris().contains(redirectUri)) {
             log.warn("Invalid redirectUri received: {}", redirectUri);
-            throw new GeneralException(ErrorStatus._INVALID_REDIRECT_URI);
+            throw new GeneralException(AuthErrorCode._INVALID_REDIRECT_URI);
         }
 
         Family family = familyRepository.findById(request.getFamilyId())
-                .orElseThrow(() -> new GeneralException(ErrorStatus._FAMILY_NOT_FOUND));
+                .orElseThrow(() -> new GeneralException(FamilyErrorCode._FAMILY_NOT_FOUND));
 
         if(!Objects.equals(family.getLeader().getId(), request.getOrderUserId()))
-            throw new GeneralException(ErrorStatus._MUST_BE_LEADER_TO_DO);
+            throw new GeneralException(FamilyErrorCode._MUST_BE_LEADER_TO_DO);
 
 
         Map<String, Object> parameters = new HashMap<>();
@@ -135,11 +136,11 @@ public class KakaoPayService {
         }
 
         if (payment == null) {
-            throw new GeneralException(ErrorStatus._PAYMENT_REQUEST_FAIL);
+            throw new PaymentException(PaymentErrorCode._PAYMENT_REQUEST_FAILED);
         }
 
         Family family = familyRepository.findById(payment.getFamilyId())
-                .orElseThrow(() -> new GeneralException(ErrorStatus._FAMILY_NOT_FOUND));
+                .orElseThrow(() -> new GeneralException(FamilyErrorCode._FAMILY_NOT_FOUND));
 
         // 카카오 요청
         Map<String, String> parameters = new HashMap<>();
@@ -181,7 +182,7 @@ public class KakaoPayService {
 
         // 가족 정보 조회
         Family family = familyRepository.findById(familyId)
-                .orElseThrow(() -> new GeneralException(ErrorStatus._FAMILY_NOT_FOUND));
+                .orElseThrow(() -> new GeneralException(FamilyErrorCode._FAMILY_NOT_FOUND));
 
         // 정기 결제 번호 sid로 조회
         Payment payment = paymentRepository.findBySid(sid)
@@ -240,11 +241,11 @@ public class KakaoPayService {
                 .orElseThrow(() -> new PaymentException(PaymentErrorCode._PAYMENT_REQUEST_FAILED));
 
         Family family = familyRepository.findById(request.getFamilyId())
-                .orElseThrow(() -> new GeneralException(ErrorStatus._FAMILY_NOT_FOUND));
+                .orElseThrow(() -> new GeneralException(FamilyErrorCode._FAMILY_NOT_FOUND));
 
         // 결제 내역과 사용자 정보 조회
         if(!Objects.equals(family.getLeader().getId(), request.getOrderUserId()))
-            throw new GeneralException(ErrorStatus._MUST_BE_LEADER_TO_DO);
+            throw new GeneralException(FamilyErrorCode._MUST_BE_LEADER_TO_DO);
 
         // 환불은 결제 후 3일 이내에만 가능합니다.
         LocalDateTime now = LocalDateTime.now(ZoneId.of("Asia/Seoul"));
@@ -279,10 +280,10 @@ public class KakaoPayService {
         // 하지만, expiredAt 이후는 자동으로 비활성화 처리됨
 
         Family family = familyRepository.findById(request.getFamilyId())
-                .orElseThrow(() -> new GeneralException(ErrorStatus._FAMILY_NOT_FOUND));
+                .orElseThrow(() -> new GeneralException(FamilyErrorCode._FAMILY_NOT_FOUND));
 
         if(!Objects.equals(family.getLeader().getId(), request.getOrderUserId()))
-            throw new GeneralException(ErrorStatus._MUST_BE_LEADER_TO_DO);
+            throw new GeneralException(FamilyErrorCode._MUST_BE_LEADER_TO_DO);
 
         // 정기 결제 번호로 조회
         Payment payment = paymentRepository.findTopByFamilyIdAndStatusOrderByApprovedAtDesc(family.getId(), PaymentStatus.ACTIVE)

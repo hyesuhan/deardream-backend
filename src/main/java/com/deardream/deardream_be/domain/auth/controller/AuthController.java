@@ -4,7 +4,7 @@ import com.deardream.deardream_be.domain.auth.dto.KakaoLoginResponseDto;
 import com.deardream.deardream_be.domain.auth.service.AuthService;
 import com.deardream.deardream_be.domain.auth.util.WhiteRedirectUriList;
 import com.deardream.deardream_be.global.apiPayload.ApiResponse;
-import com.deardream.deardream_be.global.apiPayload.code.status.ErrorStatus;
+import com.deardream.deardream_be.domain.auth.exception.AuthErrorCode;
 import com.deardream.deardream_be.global.apiPayload.exception.GeneralException;
 import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;
@@ -30,7 +30,7 @@ public class AuthController {
             boolean allowed = WhiteRedirectUriList.getAllowedRedirectUris().contains(redirectUri);
             log.info("Is redirectUri allowed? {}", allowed);
 
-            throw new GeneralException(ErrorStatus._INVALID_REDIRECT_URI);
+            throw new GeneralException(AuthErrorCode._INVALID_REDIRECT_URI);
         }
 
         KakaoLoginResponseDto loginResponseDto = authService.loginWithKakao(code, redirectUri, familyId);
@@ -49,7 +49,7 @@ public class AuthController {
 
         } catch (Exception e) {
             log.error("[Reissue Error] 리프레시 토큰 재발급 실패", e);
-            throw new GeneralException(ErrorStatus._TOKEN_INVALID);
+            throw new GeneralException(AuthErrorCode._TOKEN_INVALID);
         }
     }
 

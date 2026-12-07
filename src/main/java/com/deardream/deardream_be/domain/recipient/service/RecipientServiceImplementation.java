@@ -16,6 +16,9 @@ import com.deardream.deardream_be.domain.recipient.repository.RecipientRepositor
 import com.deardream.deardream_be.domain.user.entity.User;
 import com.deardream.deardream_be.domain.user.repository.UserRepository;
 import com.deardream.deardream_be.global.apiPayload.code.status.ErrorStatus;
+import com.deardream.deardream_be.domain.recipient.exception.RecipientErrorCode;
+import com.deardream.deardream_be.domain.user.exception.UserErrorCode;
+import com.deardream.deardream_be.domain.payment.exception.PaymentErrorCode;
 import com.deardream.deardream_be.global.apiPayload.exception.GeneralException;
 import com.deardream.deardream_be.global.common.UploadResult;
 import com.deardream.deardream_be.global.config.S3Config;
@@ -40,9 +43,9 @@ public class RecipientServiceImplementation implements RecipientService {
     @Transactional
     public RecipientResponseDto getRecipient(Long id) {
 //        Recipient recipient = recipientRepository.findById(id)
-//                .orElseThrow(() -> new GeneralException(ErrorStatus._RECIPIENT_NOT_FOUND));
+//                .orElseThrow(() -> new GeneralException(RecipientErrorCode._RECIPIENT_NOT_FOUND));
         Recipient recipient = recipientRepository.findByLeaderId(id)
-                .orElseThrow(() -> new GeneralException(ErrorStatus._RECIPIENT_NOT_FOUND));
+                .orElseThrow(() -> new GeneralException(RecipientErrorCode._RECIPIENT_NOT_FOUND));
         return recipient.toRecipientResponseDto();
     }
 
@@ -53,12 +56,12 @@ public class RecipientServiceImplementation implements RecipientService {
 
         // 1. id로 로그인 된 사용자 조회
         User user = userRepository.findByKakaoId(kakaoId)
-                .orElseThrow(() -> new GeneralException(ErrorStatus._USER_NOT_FOUND));
+                .orElseThrow(() -> new GeneralException(UserErrorCode._USER_NOT_FOUND));
 
         // 1-1. 이미 등록된 수신자가 있는지 사전 검사
         boolean recipientExists = recipientRepository.existsByLeaderId(user.getId());
         if (recipientExists) {
-            throw new GeneralException(ErrorStatus._RECIPIENT_ALREADY_REGISTERED);
+            throw new GeneralException(RecipientErrorCode._RECIPIENT_ALREADY_REGISTERED);
         }
 
         user.joinRecipientMakerAsLeader();
@@ -111,13 +114,13 @@ public class RecipientServiceImplementation implements RecipientService {
     @Transactional
     public RecipientResponseDto updateRecipientInfo(Long kakaoId, Long recipientId, RecipientRequestDto dto, MultipartFile profileImage) {
         User user = userRepository.findByKakaoId(kakaoId)
-                .orElseThrow(() -> new GeneralException(ErrorStatus._USER_NOT_FOUND));
+                .orElseThrow(() -> new GeneralException(UserErrorCode._USER_NOT_FOUND));
 
         user.joinRecipientMakerAsLeader();
         userRepository.save(user);
 
         Recipient recipient = recipientRepository.findById(recipientId)
-                .orElseThrow(() -> new GeneralException(ErrorStatus._RECIPIENT_NOT_FOUND));
+                .orElseThrow(() -> new GeneralException(RecipientErrorCode._RECIPIENT_NOT_FOUND));
 
 
 //        Family family = dto.getFamilyId() != null ? familyRepository.findById(dto.getFamilyId()).orElse(null) : null;
@@ -127,12 +130,12 @@ public class RecipientServiceImplementation implements RecipientService {
         if(recipient.getDeliveryType() != dto.getAddress().getDeliveryType()) {
             // HOME -> INSTITUTION 플랜 변경일 경우 구독 해지가 우선
             if(dto.getAddress().getDeliveryType() == DeliveryType.INSTITUTION) {
-                throw new GeneralException(ErrorStatus._SUBSCRIPTION_IS_ALREADY_ACTIVE);
+                throw new GeneralException(PaymentErrorCode._SUBSCRIPTION_IS_ALREADY_ACTIVE);
             }
 
             // INSTITUTION -> HOME 플랜 변경일 경우 결제가 우선
             if(dto.getAddress().getDeliveryType() == DeliveryType.HOME) {
-                throw new GeneralException(ErrorStatus._SUBSCRIPTION_IS_NOT_ACTIVE);
+                throw new GeneralException(PaymentErrorCode._SUBSCRIPTION_IS_NOT_ACTIVE);
             }
 
         }
@@ -167,13 +170,13 @@ public class RecipientServiceImplementation implements RecipientService {
     public RecipientAddressUpdateDto updateRecipientAddress(Long kakaoId, Long recipientId, RecipientAddressUpdateDto dto) {
 
         User user = userRepository.findByKakaoId(kakaoId)
-                .orElseThrow(() -> new GeneralException(ErrorStatus._USER_NOT_FOUND));
+                .orElseThrow(() -> new GeneralException(UserErrorCode._USER_NOT_FOUND));
 
         user.joinRecipientMakerAsLeader();
         userRepository.save(user);
 
         Recipient recipient = recipientRepository.findById(recipientId)
-                .orElseThrow(() -> new GeneralException(ErrorStatus._RECIPIENT_NOT_FOUND));
+                .orElseThrow(() -> new GeneralException(RecipientErrorCode._RECIPIENT_NOT_FOUND));
 
 //        Institution institution = dto.getCode() != null ? institutionRepository.findByCode(dto.getCode()).orElse(null) : null;
         Institution institution = null;

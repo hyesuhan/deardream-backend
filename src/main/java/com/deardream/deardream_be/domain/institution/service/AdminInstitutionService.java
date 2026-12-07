@@ -12,7 +12,8 @@ import com.deardream.deardream_be.domain.recipient.entity.Recipient;
 import com.deardream.deardream_be.domain.recipient.repository.RecipientRepository;
 import com.deardream.deardream_be.domain.user.entity.User;
 import com.deardream.deardream_be.domain.user.repository.UserRepository;
-import com.deardream.deardream_be.global.apiPayload.code.status.ErrorStatus;
+import com.deardream.deardream_be.domain.institution.exception.InstitutionErrorCode;
+import com.deardream.deardream_be.domain.family.exception.FamilyErrorCode;
 import com.deardream.deardream_be.global.apiPayload.exception.GeneralException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -37,10 +38,10 @@ public class AdminInstitutionService {
     public void deleteUserFromInstitution(DeleteUsersRequestDto request) {
 
         Institution institution = institutionRepository.findByCode(request.getCode())
-                .orElseThrow(() -> new GeneralException(ErrorStatus._INVALID_INSTITUTION_CODE));
+                .orElseThrow(() -> new GeneralException(InstitutionErrorCode._INVALID_INSTITUTION_CODE));
 
         Family family = familyRepository.findById(request.getFamilyId())
-                .orElseThrow(() -> new GeneralException(ErrorStatus._FAMILY_NOT_FOUND));
+                .orElseThrow(() -> new GeneralException(FamilyErrorCode._FAMILY_NOT_FOUND));
 
         family.setFamilyDeActive();
 
@@ -51,7 +52,7 @@ public class AdminInstitutionService {
     public List<InstitutionUserResponse> getUsersByInstitution(String code) {
 
         Institution institution = institutionRepository.findByCode(code)
-                .orElseThrow(() -> new GeneralException(ErrorStatus._INVALID_INSTITUTION_CODE));
+                .orElseThrow(() -> new GeneralException(InstitutionErrorCode._INVALID_INSTITUTION_CODE));
 
         List<Recipient> recipients = recipientRepository.findAllByInstitution(institution);
 

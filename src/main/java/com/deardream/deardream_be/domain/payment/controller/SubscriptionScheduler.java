@@ -8,7 +8,7 @@ import com.deardream.deardream_be.domain.payment.PaymentStatus;
 import com.deardream.deardream_be.domain.payment.dto.KakaoApproveResponse;
 import com.deardream.deardream_be.domain.payment.dto.request.KakaoCancelSubscription;
 import com.deardream.deardream_be.domain.payment.service.KakaoPayService;
-import com.deardream.deardream_be.global.apiPayload.code.status.ErrorStatus;
+import com.deardream.deardream_be.domain.family.exception.FamilyErrorCode;
 import com.deardream.deardream_be.global.apiPayload.exception.GeneralException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -43,7 +43,7 @@ public class SubscriptionScheduler {
                 }
 
                 Family family = familyRepository.findById(payment.getFamilyId())
-                        .orElseThrow(() -> new GeneralException(ErrorStatus._FAMILY_NOT_FOUND));
+                        .orElseThrow(() -> new GeneralException(FamilyErrorCode._FAMILY_NOT_FOUND));
 
                 if(!family.getIsActive()){
                     log.info("가족이 활성화되지 않았습니다. paymentId={}, familyId={}", payment.getId(), payment.getFamilyId());
@@ -56,7 +56,7 @@ public class SubscriptionScheduler {
                 log.error("정기 결제 실패: paymentId = " + payment.getId() + ", familyId = " + payment.getFamilyId(), e);
 
                 Family family = familyRepository.findById(payment.getFamilyId())
-                        .orElseThrow(() -> new GeneralException(ErrorStatus._FAMILY_NOT_FOUND));
+                        .orElseThrow(() -> new GeneralException(FamilyErrorCode._FAMILY_NOT_FOUND));
 
                 KakaoCancelSubscription subscription = new KakaoCancelSubscription().build(
                         family.getId(),

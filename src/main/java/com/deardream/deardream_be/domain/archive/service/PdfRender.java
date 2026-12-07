@@ -9,7 +9,8 @@ import com.deardream.deardream_be.domain.post.dto.PostResponseDto;
 import com.deardream.deardream_be.domain.post.service.PostImageService;
 import com.deardream.deardream_be.domain.recipient.entity.Recipient;
 import com.deardream.deardream_be.domain.recipient.repository.RecipientRepository;
-import com.deardream.deardream_be.global.apiPayload.code.status.ErrorStatus;
+import com.deardream.deardream_be.domain.family.exception.FamilyErrorCode;
+import com.deardream.deardream_be.domain.recipient.exception.RecipientErrorCode;
 import com.deardream.deardream_be.global.apiPayload.exception.GeneralException;
 import com.deardream.deardream_be.global.common.UploadResult;
 import com.deardream.deardream_be.global.config.S3Config;
@@ -79,10 +80,10 @@ public class PdfRender {
         builder.run();
 
         Family family = familyRepository.findById(familyId)
-                .orElseThrow(() -> new GeneralException(ErrorStatus._FAMILY_NOT_FOUND));
+                .orElseThrow(() -> new GeneralException(FamilyErrorCode._FAMILY_NOT_FOUND));
 
         Recipient recipient = recipientRepository.findSingleByFamilyId(family.getId())
-                .orElseThrow(() -> new GeneralException(ErrorStatus._RECIPIENT_NOT_FOUND));
+                .orElseThrow(() -> new GeneralException(RecipientErrorCode._RECIPIENT_NOT_FOUND));
 
         UploadResult result =  postImageService.uploadPDF(s3Config.getPdfFolder(), fileName, baos.toByteArray());
 

@@ -12,7 +12,7 @@ import com.deardream.deardream_be.domain.user.repository.UserRepository;
 import com.deardream.deardream_be.domain.payment.PaymentRepository;
 import com.deardream.deardream_be.domain.archive.repository.ArchiveRepository;
 import com.deardream.deardream_be.domain.archive.repository.BookmarkRepository;
-import com.deardream.deardream_be.global.apiPayload.code.status.ErrorStatus;
+import com.deardream.deardream_be.domain.user.exception.UserErrorCode;
 import com.deardream.deardream_be.global.apiPayload.exception.GeneralException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -38,7 +38,7 @@ public class UserServiceWithdrawImplementation implements UserServiceWithdraw {
     @Override
     public void withdraw(Long kakaoId) {
         User user = userRepository.findByKakaoId(kakaoId)
-                .orElseThrow(() -> new GeneralException(ErrorStatus._USER_NOT_FOUND));
+                .orElseThrow(() -> new GeneralException(UserErrorCode._USER_NOT_FOUND));
 
         Role role = user.getRole();
 
@@ -101,7 +101,7 @@ public class UserServiceWithdrawImplementation implements UserServiceWithdraw {
 
         // 5. 본인 LEADER USER 삭제 - 영속성 문제 발생
         User refreshedLeader = userRepository.findById(leader.getId())
-                .orElseThrow(() -> new GeneralException(ErrorStatus._USER_NOT_FOUND));
+                .orElseThrow(() -> new GeneralException(UserErrorCode._USER_NOT_FOUND));
         userRepository.delete(refreshedLeader);
 
     }

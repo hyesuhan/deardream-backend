@@ -9,7 +9,7 @@ import com.deardream.deardream_be.domain.recipient.service.RecipientService;
 import com.deardream.deardream_be.domain.user.Role;
 import com.deardream.deardream_be.domain.user.service.UserService;
 import com.deardream.deardream_be.global.apiPayload.ApiResponse;
-import com.deardream.deardream_be.global.apiPayload.code.status.ErrorStatus;
+import com.deardream.deardream_be.domain.recipient.exception.RecipientErrorCode;
 import com.deardream.deardream_be.global.apiPayload.exception.GeneralException;
 import org.springframework.http.MediaType;
 import org.springframework.web.multipart.MultipartFile;
@@ -46,7 +46,7 @@ public class RecipientController {
 //                recipientResponseDto = recipientService.findByFamilyId(familyId);
 //
 //        if (recipientResponseDto == null) {
-//            throw new GeneralException(ErrorStatus._RECIPIENT_NOT_FOUND);
+//            throw new GeneralException(RecipientErrorCode._RECIPIENT_NOT_FOUND);
 //        }
 //        // 5. 있으면 Dto로 변환해 반환
 //        return ApiResponse.onSuccess(recipientResponseDto);
@@ -54,7 +54,7 @@ public class RecipientController {
         RecipientResponseDto recipientResponseDto = recipientService.getRecipient(userId);
 
         if (recipientResponseDto == null) {
-            throw new GeneralException(ErrorStatus._RECIPIENT_NOT_FOUND);
+            throw new GeneralException(RecipientErrorCode._RECIPIENT_NOT_FOUND);
         }
         return ApiResponse.onSuccess(recipientResponseDto);
 

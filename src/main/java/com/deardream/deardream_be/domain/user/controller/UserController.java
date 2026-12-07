@@ -9,7 +9,7 @@ import com.deardream.deardream_be.domain.user.dto.UserResponseDto;
 import com.deardream.deardream_be.domain.user.service.UserService;
 import com.deardream.deardream_be.domain.user.service.UserServiceWithdraw;
 import com.deardream.deardream_be.global.apiPayload.ApiResponse;
-import com.deardream.deardream_be.global.apiPayload.code.status.ErrorStatus;
+import com.deardream.deardream_be.domain.auth.exception.AuthErrorCode;
 import com.deardream.deardream_be.global.apiPayload.code.status.SuccessStatus;
 import com.deardream.deardream_be.global.apiPayload.exception.GeneralException;
 import jakarta.validation.Valid;
@@ -52,7 +52,7 @@ public class UserController {
 
         // 1. 헤더 유효성 검사
         if (authorization == null || !authorization.startsWith("Bearer ")) {
-            throw new GeneralException(ErrorStatus._UNAUTHORIZED);
+            throw new GeneralException(AuthErrorCode._UNAUTHORIZED);
         }
 
         // 2. 임시 토큰에서 kakaoId 파싱

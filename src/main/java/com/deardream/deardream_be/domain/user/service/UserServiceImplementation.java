@@ -11,6 +11,8 @@ import com.deardream.deardream_be.domain.user.dto.UserResponseDto;
 import com.deardream.deardream_be.domain.user.entity.User;
 import com.deardream.deardream_be.domain.user.repository.UserRepository;
 import com.deardream.deardream_be.global.apiPayload.code.status.ErrorStatus;
+import com.deardream.deardream_be.domain.user.exception.UserErrorCode;
+import com.deardream.deardream_be.domain.family.exception.FamilyErrorCode;
 import com.deardream.deardream_be.global.apiPayload.exception.GeneralException;
 import com.deardream.deardream_be.global.common.UploadResult;
 import com.deardream.deardream_be.global.config.S3Config;
@@ -49,7 +51,7 @@ public class UserServiceImplementation implements UserService {
 
         // 1. 이미 가입된 kakaoId 중복 체크
         if(user.isRegistered()) {
-            throw new GeneralException(ErrorStatus._USER_AlREADY_REGISTERED);
+            throw new GeneralException(UserErrorCode._USER_AlREADY_REGISTERED);
         }
 
 
@@ -59,7 +61,7 @@ public class UserServiceImplementation implements UserService {
 
         if (inviteCode != null && !inviteCode.isEmpty()) {
             family = familyRepository.findByFamilyLink(inviteCode)
-                    .orElseThrow(()-> new GeneralException(ErrorStatus._INVALID_INVITE_LINK));
+                    .orElseThrow(()-> new GeneralException(FamilyErrorCode._INVALID_INVITE_LINK));
             assignedRole = Role.USER;
         }
 
@@ -109,7 +111,7 @@ public class UserServiceImplementation implements UserService {
     public UserResponseDto getMyInfo(Long kakaoId) {
         User user = userRepository.findByKakaoId(kakaoId)
                 .orElseThrow(() ->
-                        new GeneralException(ErrorStatus._USER_NOT_FOUND)
+                        new GeneralException(UserErrorCode._USER_NOT_FOUND)
                 );
         return UserResponseDto.of(user);
     }
@@ -118,7 +120,7 @@ public class UserServiceImplementation implements UserService {
     public UserResponseDto updateMyInfo(Long kakaoId, UserRequestDto userRequestDto, MultipartFile profileImage) {
         User user = userRepository.findByKakaoId(kakaoId)
                 .orElseThrow(() ->
-                        new GeneralException(ErrorStatus._USER_NOT_FOUND)
+                        new GeneralException(UserErrorCode._USER_NOT_FOUND)
                 );
         // 기존 프로필 이미지 삭제
         if(user.getProfileImageKey() != null) {
@@ -145,7 +147,7 @@ public class UserServiceImplementation implements UserService {
     @Override
     public void deleteMyAccount(Long kakaoId) {
         User user = userRepository.findByKakaoId(kakaoId)
-                .orElseThrow(() -> new GeneralException(ErrorStatus._USER_NOT_FOUND));
+                .orElseThrow(() -> new GeneralException(UserErrorCode._USER_NOT_FOUND));
 
         if (user.getProfileImageKey() != null) {
             postImageService.deleteFile(user.getProfileImageKey());
@@ -155,7 +157,7 @@ public class UserServiceImplementation implements UserService {
 
     public Long getFamilyIdByUserId(Long userId) {
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new GeneralException(ErrorStatus._USER_NOT_FOUND));
+                .orElseThrow(() -> new GeneralException(UserErrorCode._USER_NOT_FOUND));
 //        return user.getFamily().getId();
         Family family = user.getFamily();
         return (family != null) ? family.getId() : null;

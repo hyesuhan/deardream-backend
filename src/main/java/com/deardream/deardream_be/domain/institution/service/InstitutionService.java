@@ -4,7 +4,7 @@ import com.deardream.deardream_be.domain.institution.Institution;
 import com.deardream.deardream_be.domain.institution.InstitutionRepository;
 import com.deardream.deardream_be.domain.institution.dto.CreateInstitutionDto;
 import com.deardream.deardream_be.domain.institution.dto.InstitutionResponseDto;
-import com.deardream.deardream_be.global.apiPayload.code.status.ErrorStatus;
+import com.deardream.deardream_be.domain.institution.exception.InstitutionErrorCode;
 import com.deardream.deardream_be.global.apiPayload.exception.GeneralException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -19,7 +19,7 @@ public class InstitutionService {
     // Institution 정보 요청
     public InstitutionResponseDto getInstitutionInfo(String code) {
         Institution institution = institutionRepository.findByCode(code)
-                .orElseThrow(() -> new GeneralException(ErrorStatus._INSTITUTION_NOT_FOUND));
+                .orElseThrow(() -> new GeneralException(InstitutionErrorCode._INSTITUTION_NOT_FOUND));
 
 
 
@@ -38,13 +38,13 @@ public class InstitutionService {
     public String generateInstitutionCode(CreateInstitutionDto request) {
 
         if(institutionRepository.existsByNameAndAddress(request.getName(), request.getAddress())) {
-            throw new GeneralException(ErrorStatus._INSTITUTION_ALREADY_EXISTS);
+            throw new GeneralException(InstitutionErrorCode._INSTITUTION_ALREADY_EXISTS);
         }
 
         String code = generateRandomCode(request.getName(), request.getPostalCode());
 
         if(institutionRepository.existsByCode(code)) {
-                throw new GeneralException(ErrorStatus._INSTITUTION_CODE_ALREADY_EXISTS);
+                throw new GeneralException(InstitutionErrorCode._INSTITUTION_CODE_ALREADY_EXISTS);
         }
 
         Institution institution = Institution.builder()

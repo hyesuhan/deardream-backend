@@ -11,6 +11,9 @@ import com.deardream.deardream_be.domain.user.Relation;
 import com.deardream.deardream_be.domain.user.entity.User;
 import com.deardream.deardream_be.domain.user.repository.UserRepository;
 import com.deardream.deardream_be.global.apiPayload.code.status.ErrorStatus;
+import com.deardream.deardream_be.domain.user.exception.UserErrorCode;
+import com.deardream.deardream_be.domain.family.exception.FamilyErrorCode;
+import com.deardream.deardream_be.domain.post.exception.PostErrorCode;
 import com.deardream.deardream_be.global.apiPayload.exception.GeneralException;
 import com.deardream.deardream_be.global.common.UploadResult;
 import com.deardream.deardream_be.global.config.S3Config;
@@ -43,7 +46,7 @@ public class PostService {
     public CreatePostResponseDto createPost(PostRequestDto request, List<MultipartFile> imageFiles) {
 
         User author = userRepository.findById(request.getAuthorId())
-                .orElseThrow(() -> new GeneralException(ErrorStatus._USER_NOT_FOUND));
+                .orElseThrow(() -> new GeneralException(UserErrorCode._USER_NOT_FOUND));
 
         // 게시글 저장
         Post post = Post.builder()
@@ -58,7 +61,7 @@ public class PostService {
         // 이미지가 있다면 업로드 (최대 2장)
         if(imageFiles != null && !imageFiles.isEmpty()) {
             if(imageFiles.size() > 2) {
-                throw new GeneralException(ErrorStatus._IMAGE_ONLY_TWO);
+                throw new GeneralException(PostErrorCode._IMAGE_ONLY_TWO);
             }
 
 
@@ -104,7 +107,7 @@ public class PostService {
     @Transactional
     public Long createTestPost(PostRequestDto request, MultipartFile image) {
         User author = userRepository.findById(request.getAuthorId())
-                .orElseThrow(() -> new GeneralException(ErrorStatus._USER_NOT_FOUND));
+                .orElseThrow(() -> new GeneralException(UserErrorCode._USER_NOT_FOUND));
 
         // 게시글 저장
         Post post = Post.builder()
@@ -159,10 +162,10 @@ public class PostService {
     @Transactional
     public void deletePost(Long authorId, Long postId) {
         Post post = postRepository.findById(postId)
-                .orElseThrow(() -> new GeneralException(ErrorStatus._POST_NOT_FOUND));
+                .orElseThrow(() -> new GeneralException(PostErrorCode._POST_NOT_FOUND));
 
         if(!Objects.equals(post.getAuthor().getId(), authorId)) {
-            throw new GeneralException(ErrorStatus._NOT_AUTHOR_OF_POST);
+            throw new GeneralException(PostErrorCode._NOT_AUTHOR_OF_POST);
         }
 
         List<PostImage> images = postImageRepository.findByPost(post);
@@ -176,11 +179,11 @@ public class PostService {
     @Transactional
     public UpdateResponseDto updatePost(Long postId, PostUpdateDto request, List<MultipartFile> images) {
         Post post = postRepository.findById(postId)
-                .orElseThrow(() -> new GeneralException(ErrorStatus._POST_NOT_FOUND));
+                .orElseThrow(() -> new GeneralException(PostErrorCode._POST_NOT_FOUND));
 
         // 나중에 로그인 완료 시 userId는 토큰에서 추출하도록 변경 예정
         if(!Objects.equals(post.getAuthor().getId(), request.getAuthorId())) {
-            throw new GeneralException(ErrorStatus._AUTHORITY_NOT_MATCH);
+            throw new GeneralException(PostErrorCode._AUTHORITY_NOT_MATCH);
         }
 
         // 게시글 내용 수정
@@ -198,7 +201,7 @@ public class PostService {
         // 3. 새 이미지가 있다면 업로드
         if(images != null && !images.isEmpty()) {
             if(images.size() > 2) {
-                throw new GeneralException(ErrorStatus._IMAGE_ONLY_TWO);
+                throw new GeneralException(PostErrorCode._IMAGE_ONLY_TWO);
             }
 
             for(MultipartFile image : images) {
@@ -231,11 +234,11 @@ public class PostService {
     @Transactional
     public UpdateResponseDto patchPost(Long postId, PatchPostDto request, List<MultipartFile> images) {
         Post post = postRepository.findById(postId)
-                .orElseThrow(() -> new GeneralException(ErrorStatus._POST_NOT_FOUND));
+                .orElseThrow(() -> new GeneralException(PostErrorCode._POST_NOT_FOUND));
 
         // 나중에 로그인 완료 시 userId는 토큰에서 추출하도록 변경 예정
         if(!Objects.equals(post.getAuthor().getId(), request.getAuthorId())) {
-            throw new GeneralException(ErrorStatus._AUTHORITY_NOT_MATCH);
+            throw new GeneralException(PostErrorCode._AUTHORITY_NOT_MATCH);
         }
 
         // 게시글 내용 수정
@@ -265,7 +268,7 @@ public class PostService {
         int newImageCount = (images != null) ? images.size() : 0;
 
         if (currentImageCount + newImageCount > 2) {
-            throw new GeneralException(ErrorStatus._IMAGE_ONLY_TWO);
+            throw new GeneralException(PostErrorCode._IMAGE_ONLY_TWO);
         }
 
         if (images != null) {
@@ -303,7 +306,7 @@ public class PostService {
     public List<PostResponseDto> getPosts(Long familyId) {
 
         Family family = familyRepository.findById(familyId)
-                .orElseThrow(() -> new GeneralException(ErrorStatus._FAMILY_NOT_FOUND));
+                .orElseThrow(() -> new GeneralException(FamilyErrorCode._FAMILY_NOT_FOUND));
 
 
 
@@ -361,7 +364,7 @@ public class PostService {
         LocalDate now = LocalDate.now(ZoneId.of("Asia/Seoul"));
 
         Family family = familyRepository.findById(familyId)
-                .orElseThrow(() -> new GeneralException(ErrorStatus._FAMILY_NOT_FOUND));
+                .orElseThrow(() -> new GeneralException(FamilyErrorCode._FAMILY_NOT_FOUND));
 
         return postRepository.countByFamilyAndCreatedAtBetween(family,
                 LocalDateTime.of(now.getYear(), now.getMonth(), 1, 0, 0),

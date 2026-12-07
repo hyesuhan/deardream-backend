@@ -6,6 +6,10 @@ import com.deardream.deardream_be.domain.archive.entity.BookmarkStatus;
 import com.deardream.deardream_be.domain.archive.entity.DeliveryStatus;
 import com.deardream.deardream_be.domain.archive.entity.MonthlyArchive;
 import com.deardream.deardream_be.domain.archive.converter.ArchiveConverter;
+import com.deardream.deardream_be.domain.family.exception.FamilyErrorCode;
+import com.deardream.deardream_be.domain.user.exception.UserErrorCode;
+import com.deardream.deardream_be.domain.archive.exception.ArchiveErrorCode;
+import com.deardream.deardream_be.domain.recipient.exception.RecipientErrorCode;
 import com.deardream.deardream_be.domain.archive.repository.ArchiveRepository;
 import com.deardream.deardream_be.domain.archive.repository.BookmarkRepository;
 import com.deardream.deardream_be.global.aop.AuditingBookmark;
@@ -21,7 +25,6 @@ import com.deardream.deardream_be.domain.recipient.repository.RecipientRepositor
 import com.deardream.deardream_be.domain.user.Relation;
 import com.deardream.deardream_be.domain.user.entity.User;
 import com.deardream.deardream_be.domain.user.repository.UserRepository;
-import com.deardream.deardream_be.global.apiPayload.code.status.ErrorStatus;
 import com.deardream.deardream_be.global.apiPayload.exception.GeneralException;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -51,7 +54,7 @@ public class ArchiveService {
     public ArchiveListResponse getAllArchives(Long familyId) {
 
         Family family = familyRepository.findById(familyId)
-                .orElseThrow(() -> new GeneralException(ErrorStatus._FAMILY_NOT_FOUND));
+                .orElseThrow(() -> new GeneralException(FamilyErrorCode._FAMILY_NOT_FOUND));
 
         List<MonthlyArchive> archives = archiveRepository.findAllByFamily(family);
 
@@ -84,10 +87,10 @@ public class ArchiveService {
     @Transactional
     public BookmarkStatus addBookmark(Long userId, Long archiveId) {
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new GeneralException(ErrorStatus._USER_NOT_FOUND));
+                .orElseThrow(() -> new GeneralException(UserErrorCode._USER_NOT_FOUND));
 
         MonthlyArchive archive =archiveRepository.findById(archiveId)
-                .orElseThrow(() -> new GeneralException(ErrorStatus._ARCHIVE_NOT_FOUND));
+                .orElseThrow(() -> new GeneralException(ArchiveErrorCode._ARCHIVE_NOT_FOUND));
 
         Optional<ArchiveBookmark> bookmark = bookmarkRepository.findByUserAndArchive(user, archive);
 
@@ -111,7 +114,7 @@ public class ArchiveService {
     @AuditingBookmark("즐겨찾기 조회")
     public List<Long> getAllFavorites(Long userId) {
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new GeneralException(ErrorStatus._USER_NOT_FOUND));
+                .orElseThrow(() -> new GeneralException(UserErrorCode._USER_NOT_FOUND));
 
          return  bookmarkRepository.findAllByUser(user).stream()
                 .map(bookmark -> bookmark.getArchive().getId())
@@ -193,11 +196,11 @@ public class ArchiveService {
     @Transactional
     public void updateHomeDeliverStatus(Long archiveId, DeliveryStatus  deliveryStatus) {
         MonthlyArchive archive = archiveRepository.findById(archiveId)
-                .orElseThrow(() -> new GeneralException(ErrorStatus._ARCHIVE_NOT_FOUND));
+                .orElseThrow(() -> new GeneralException(ArchiveErrorCode._ARCHIVE_NOT_FOUND));
 
         // 이미 배송 상태가 같으면 예외 처리
         if(archive.getDeliveryStatus() == deliveryStatus) {
-            throw new GeneralException(ErrorStatus._ARCHIVE_DELIVERY_STATUS_ALREADY_SAME);
+            throw new GeneralException(ArchiveErrorCode._ARCHIVE_DELIVERY_STATUS_ALREADY_SAME);
         }
 
         // 배송 상태 업데이트
@@ -212,7 +215,7 @@ public class ArchiveService {
         List<MonthlyArchive> archives = archiveRepository.findArchivesByInstitutionCodeAndYearMonth(institutionCode, request.getYear(), request.getMonth());
 
         if(archives.isEmpty()) {
-            throw new GeneralException(ErrorStatus._ARCHIVE_NOT_FOUND);
+            throw new GeneralException(ArchiveErrorCode._ARCHIVE_NOT_FOUND);
         }
 
         for(MonthlyArchive archive : archives) {
@@ -264,7 +267,7 @@ public class ArchiveService {
     public ArchiveInfoDto getArchiveFamilyInfo(int Year, int month, Long familyId) {
 
         Recipient recipient = recipientRepository.findByFamilyId(familyId)
-                .orElseThrow(() -> new GeneralException(ErrorStatus._RECIPIENT_NOT_FOUND));
+                .orElseThrow(() -> new GeneralException(RecipientErrorCode._RECIPIENT_NOT_FOUND));
 
         // User들 중 familyId로 찾기
         List<User> users = userRepository.findAllByFamilyId(familyId);

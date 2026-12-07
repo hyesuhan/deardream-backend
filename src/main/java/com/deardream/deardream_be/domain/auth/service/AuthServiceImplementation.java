@@ -8,7 +8,8 @@ import com.deardream.deardream_be.domain.jwt.JwtUtil;
 import com.deardream.deardream_be.domain.user.Role;
 import com.deardream.deardream_be.domain.user.entity.User;
 import com.deardream.deardream_be.domain.user.repository.UserRepository;
-import com.deardream.deardream_be.global.apiPayload.code.status.ErrorStatus;
+import com.deardream.deardream_be.domain.auth.exception.AuthErrorCode;
+import com.deardream.deardream_be.domain.user.exception.UserErrorCode;
 import com.deardream.deardream_be.global.apiPayload.exception.GeneralException;
 import com.deardream.deardream_be.global.util.RedisUtil;
 import jakarta.servlet.http.HttpServletRequest;
@@ -67,7 +68,7 @@ public class AuthServiceImplementation implements AuthService {
         if(isRegistered){
             // 가입된 유저가 있으면 엔티티를 불러와 family_id 유무 확인
             User entity = userRepository.findByKakaoId(kakaoId)
-                    .orElseThrow(() -> new GeneralException((ErrorStatus._USER_NOT_FOUND)));
+                    .orElseThrow(() -> new GeneralException((UserErrorCode._USER_NOT_FOUND)));
             isFamilyRegistered = (entity.getFamily() != null);
 
             newAccessToken = jwtUtil.createAccessToken(entity.getKakaoId(), entity.getRole(), entity.getId());
@@ -108,14 +109,14 @@ public class AuthServiceImplementation implements AuthService {
             jwtUtil.parseClaims(refreshToken);
         } catch (Exception e) {
             log.error("[Reissue] 유효하지 않은 리프레시 토큰: {}", refreshToken, e);
-            throw new GeneralException(ErrorStatus._TOKEN_INVALID);
+            throw new GeneralException(AuthErrorCode._TOKEN_INVALID);
         }
 
         // 2. JWT type 클레임 체크 (access/refresh 구분)
         String tokenType = jwtUtil.parseClaims(refreshToken).get("type", String.class);
         if (!"refresh".equals(tokenType)) {
             log.error("[Reissue] 잘못된 토큰 타입(type): {}", tokenType);
-            throw new GeneralException(ErrorStatus._TOKEN_INVALID);
+            throw new GeneralException(AuthErrorCode._TOKEN_INVALID);
         }
 
         // 3. kakaoId 추출 및 Redis key 설정
@@ -126,12 +127,12 @@ public class AuthServiceImplementation implements AuthService {
         String storedRefreshToken = redisUtil.getData(redisKey);
         if (storedRefreshToken == null || !storedRefreshToken.equals(refreshToken)) {
             log.error("[Reissue] 저장된 토큰과 불일치 또는 만료 (탈취 위험). kakaoId: {}", kakaoId);
-            throw new GeneralException(ErrorStatus._TOKEN_INVALID);
+            throw new GeneralException(AuthErrorCode._TOKEN_INVALID);
         }
 
         // 5. 사용자 정보 조회
         User user = userRepository.findByKakaoId(kakaoId)
-                .orElseThrow(() -> new GeneralException(ErrorStatus._USER_NOT_FOUND));
+                .orElseThrow(() -> new GeneralException(UserErrorCode._USER_NOT_FOUND));
 
         // 6. 새 토큰 생성
         String newAccessToken = jwtUtil.createAccessToken(user.getKakaoId(), user.getRole(), user.getId());

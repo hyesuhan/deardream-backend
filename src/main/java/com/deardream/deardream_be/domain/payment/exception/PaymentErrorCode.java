@@ -15,6 +15,9 @@ public enum PaymentErrorCode implements BaseErrorCode {
     _PAYMENT_ALREADY_APPROVED(HttpStatus.BAD_REQUEST, "P006", "이미 승인된 결제입니다."),
     _PAYMENT_PERIOD_EXPIRED(HttpStatus.BAD_REQUEST, "P007", "결제 기간이 만료되었습니다."),
     _PAYMENT_ALREADY_CANCELLED(HttpStatus.BAD_REQUEST, "P008", "이미 취소된 결제입니다."),
+    _SUBSCRIPTION_EXPIRED(HttpStatus.BAD_REQUEST, "P009", "구독이 만료되었습니다. 새로운 구독을 시작해주세요."),
+    _SUBSCRIPTION_IS_NOT_ACTIVE(HttpStatus.BAD_REQUEST, "P010", "구독이 활성화되지 않았습니다. 구독을 시작해주세요."),
+    _SUBSCRIPTION_IS_ALREADY_ACTIVE(HttpStatus.BAD_REQUEST, "P011", "구독이 이미 활성화되어 있습니다. 구독 상태를 확인해주세요."),
     ;
 
     private final HttpStatus httpStatus;

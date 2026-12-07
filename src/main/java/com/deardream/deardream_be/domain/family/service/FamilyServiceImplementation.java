@@ -13,7 +13,8 @@ import com.deardream.deardream_be.domain.recipient.repository.RecipientRepositor
 import com.deardream.deardream_be.domain.user.Relation;
 import com.deardream.deardream_be.domain.user.entity.User;
 import com.deardream.deardream_be.domain.user.repository.UserRepository;
-import com.deardream.deardream_be.global.apiPayload.code.status.ErrorStatus;
+import com.deardream.deardream_be.domain.user.exception.UserErrorCode;
+import com.deardream.deardream_be.domain.family.exception.FamilyErrorCode;
 import com.deardream.deardream_be.global.apiPayload.exception.GeneralException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -43,11 +44,11 @@ public class FamilyServiceImplementation implements FamilyService {
     public FamilyResponseDto createMyFamily(Long kakaoId) {
         // 1. 사용자 조회
         User user = userRepository.findByKakaoId(kakaoId)
-                .orElseThrow(() -> new GeneralException(ErrorStatus._USER_NOT_FOUND));
+                .orElseThrow(() -> new GeneralException(UserErrorCode._USER_NOT_FOUND));
 
         // 2. 이미 가족이 있으면 예외
         if (user.getFamily() != null) {
-            throw new GeneralException(ErrorStatus._FAMILY_ALREADY_REGISTERED);
+            throw new GeneralException(FamilyErrorCode._FAMILY_ALREADY_REGISTERED);
         }
 
         // 대표자 relation 기본 설정
@@ -93,12 +94,12 @@ public class FamilyServiceImplementation implements FamilyService {
     public FamilyMembersResponseDto getMyFamily(Long kakaoId) {
         // 1. 로그인한 유저 조회
         User user = userRepository.findByKakaoId(kakaoId)
-                .orElseThrow(() -> new GeneralException(ErrorStatus._USER_NOT_FOUND));
+                .orElseThrow(() -> new GeneralException(UserErrorCode._USER_NOT_FOUND));
 
         // 2. 유저가 속한 가족 ID 얻기
         Family family = user.getFamily();
         if(family == null) {
-            throw new GeneralException(ErrorStatus._FAMILY_NOT_FOUND);
+            throw new GeneralException(FamilyErrorCode._FAMILY_NOT_FOUND);
         }
 
         // 3. 해당 familyId를 가진 모든 유저 조회
@@ -134,7 +135,7 @@ public class FamilyServiceImplementation implements FamilyService {
     // 로그인 전 초대장 받았을 때 가족 초대장 조회 api
     public FamilyInvitationDto getMyFamilyInvitation(String inviteCode) {
         Family family = familyRepository.findByFamilyLink(inviteCode)
-                .orElseThrow(() -> new GeneralException(ErrorStatus._INVALID_INVITE_LINK));
+                .orElseThrow(() -> new GeneralException(FamilyErrorCode._INVALID_INVITE_LINK));
 
         User leader = family.getLeader();
         String leaderName = leader != null ? leader.getName() : null;
@@ -162,19 +163,19 @@ public class FamilyServiceImplementation implements FamilyService {
 
         // 1. 리더 여부 확인
         Family family = familyRepository.findByLeaderId(leaderId)
-                .orElseThrow(() -> new GeneralException(ErrorStatus._MUST_BE_LEADER_TO_DO));
+                .orElseThrow(() -> new GeneralException(FamilyErrorCode._MUST_BE_LEADER_TO_DO));
 
         String inviteLinkToken = family.getFamilyLink();
 
         // 2-1. 예외처리 : 이미 familyLink가 있다면 예외 발생
         if(inviteLinkToken != null) {
-            throw new GeneralException(ErrorStatus._INVITE_LINK_ALREADY_EXISTS);
+            throw new GeneralException(FamilyErrorCode._INVITE_LINK_ALREADY_EXISTS);
         }
 
         // 2-2. 예외처리 : 활성화가 안 된 가족일 시 예외 발생 - 근데 프론트에서 가족 링크 생성은 되게 해달라고 해서
         // 예외처리는 품
 //        if(family.getIsActive() == false){
-//            throw new GeneralException(ErrorStatus._FAMILY_NOT_ACTIVE);
+//            throw new GeneralException(FamilyErrorCode._FAMILY_NOT_ACTIVE);
 //        }
 
         // 3. familyLink가 없을 때만 새로 생성
@@ -189,15 +190,15 @@ public class FamilyServiceImplementation implements FamilyService {
     @Transactional
     public String getInviteLink(Long kakaoId) {
         User user = userRepository.findByKakaoId(kakaoId)
-                .orElseThrow(() -> new GeneralException(ErrorStatus._USER_NOT_FOUND));
+                .orElseThrow(() -> new GeneralException(UserErrorCode._USER_NOT_FOUND));
 
         Family family = user.getFamily();
         if (family == null) {
-            throw new GeneralException(ErrorStatus._FAMILY_NOT_FOUND);
+            throw new GeneralException(FamilyErrorCode._FAMILY_NOT_FOUND);
         }
 
         if(family.getIsActive() == false){
-            throw new GeneralException(ErrorStatus._FAMILY_NOT_ACTIVE);
+            throw new GeneralException(FamilyErrorCode._FAMILY_NOT_ACTIVE);
         }
 
         return family.getFamilyLink();
@@ -210,20 +211,20 @@ public class FamilyServiceImplementation implements FamilyService {
     public void joinByInviteCode(String inviteCode, Long kakaoId) {
         // 1. 초대코드로 Family 조회 (familyId는 family.getId()에 들어있음)
         Family family = familyRepository.findByFamilyLink(inviteCode)
-                .orElseThrow(() -> new GeneralException(ErrorStatus._INVALID_INVITE_LINK));
+                .orElseThrow(() -> new GeneralException(FamilyErrorCode._INVALID_INVITE_LINK));
 
         // 2. kakaoId로 가입된 사용자 조회
         User user = userRepository.findByKakaoId(kakaoId)
-                .orElseThrow(() -> new GeneralException(ErrorStatus._USER_NOT_FOUND));
+                .orElseThrow(() -> new GeneralException(UserErrorCode._USER_NOT_FOUND));
 
         // 3. 이미 가족에 속해 있는 경우 케이스 분기
         Family myFamily = user.getFamily();
         if(myFamily != null) {
             if(myFamily.getIsActive() == true && myFamily.getHasSubscribed() == true){
-                throw new GeneralException(ErrorStatus._ALREADY_IN_ACTIVE_FAMILY);
+                throw new GeneralException(FamilyErrorCode._ALREADY_IN_ACTIVE_FAMILY);
             }
             else if(!myFamily.getIsActive() && myFamily.getHasSubscribed() == true){
-                throw new GeneralException(ErrorStatus._FAMILY_NOT_ACTIVE);
+                throw new GeneralException(FamilyErrorCode._FAMILY_NOT_ACTIVE);
             }
             else if(!myFamily.getIsActive() && !myFamily.getHasSubscribed()){
                 deleteTemporaryFamily(user);
@@ -231,7 +232,7 @@ public class FamilyServiceImplementation implements FamilyService {
         }
 
 //        if (user.getFamily() != null) {
-//            throw new GeneralException(ErrorStatus._ALREADY_IN_FAMILY);
+//            throw new GeneralException(FamilyErrorCode._ALREADY_IN_FAMILY);
 //        }
 
         // 4. User 쪽에 familyId 설정
@@ -263,7 +264,7 @@ public class FamilyServiceImplementation implements FamilyService {
     @Transactional
     public void deleteFamily(Long familyId) {
         Family family = familyRepository.findById(familyId)
-                .orElseThrow(() -> new GeneralException(ErrorStatus._FAMILY_NOT_FOUND));
+                .orElseThrow(() -> new GeneralException(FamilyErrorCode._FAMILY_NOT_FOUND));
 
         // 가족의 모든 멤버를 조회
         List<User> familyMembers = userRepository.findAllByFamilyId(family.getId());
