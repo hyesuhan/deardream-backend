@@ -1,6 +1,8 @@
 package com.deardream.deardream_be.global.aop;
 
-import lombok.extern.slf4j.Slf4j;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.Timer;
+import lombok.RequiredArgsConstructor;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
@@ -8,19 +10,21 @@ import org.springframework.stereotype.Component;
 
 @Aspect
 @Component
-@Slf4j
+@RequiredArgsConstructor
 public class TimeTraceAop {
+
+    private final MeterRegistry meterRegistry;
 
     @Around("target(org.springframework.data.jpa.repository.JpaRepository)")
     public Object execute(ProceedingJoinPoint point) throws Throwable {
-        long start = System.currentTimeMillis();
-
+        String methodName = point.getSignature().toShortString();
+        Timer.Sample sample = Timer.start(meterRegistry);
         try {
             return point.proceed();
         } finally {
-            long finish = System.currentTimeMillis();
-            String methodName = point.getSignature().toShortString();
-            log.info("Method: {} executed in {}ms", methodName, (finish - start));
+            sample.stop(Timer.builder("jpa.repository.execution")
+                    .tag("method", methodName)
+                    .register(meterRegistry));
         }
     }
 }
