@@ -1,0 +1,14 @@
+[Unit]
+Description=DearDream Backend
+After=network.target
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/app
+ExecStart=/usr/bin/java -jar /home/ubuntu/app/app.jar
+Restart=on-failure
+Environment=SPRING_PROFILES_ACTIVE=prod
+EnvironmentFile=/home/ubuntu/app/.env
+
+[Install]
+WantedBy=multi-user.target
