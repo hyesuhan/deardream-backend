@@ -1,0 +1,77 @@
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3307/deardream_test?serverTimezone=Asia/Seoul&cacheDefaultTimezone=false}
+    username: ${DB_USERNAME:test}
+    password: ${DB_PASSWORD:test}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQL8Dialect
+    show-sql: true
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6380}
+      timeout: 2000
+
+  security:
+    oauth2:
+      client:
+        registration:
+          kakao:
+            client-id: test-kakao-client-id
+            redirect-uri: http://localhost:8080/login/oauth2/code/kakao
+            authorization-grant-type: authorization_code
+            scope: name, account_email, profile_nickname
+            client-name: Kakao
+        provider:
+          kakao:
+            authorization-uri: https://kauth.kakao.com/oauth/authorize
+            token-uri: https://kauth.kakao.com/oauth/token
+            user-info-uri: https://kapi.kakao.com/v2/user/me
+            user-name-attribute: id
+
+# 아래는 테스트 프로필에서 전체 스프링 컨텍스트가 뜨기 위한 더미 값일 뿐,
+# 실제 카카오/AWS/결제 호출에는 쓰이지 않는다 (이 프로필에서 그 경로를 타는 테스트가 없음).
+jwt:
+  secret: wJC+0nhSWTbCXY3ccWzPhWuX9EYiaBBTjMHnQXUxyac=
+  access-token-expiration: 3600000
+  refresh-token-expiration: 1209600000
+
+kakao:
+  client-id: test-kakao-client-id
+  client-secret: test-kakao-client-secret
+  redirect-uri: http://localhost:8080/login/oauth2/code/kakao
+  logout-redirect-uri: http://localhost:3000
+
+cloud:
+  aws:
+    credentials:
+      access-key: test-aws-access-key
+      secret-key: test-aws-secret-key
+    region:
+      static: ap-northeast-2
+    s3:
+      bucket: test-bucket
+      folder:
+        postImages: postImages
+        pdf: pdf
+        profiles: profiles
+    stack:
+      auto: false
+
+kakaopay:
+  secretKey: test-kakaopay-secret-key
+  cid: TC0ONETIME
+
+cloudfront:
+  domain-id: test-cloudfront-domain-id
+
+app:
+  frontend:
+    base-url: http://localhost:3000

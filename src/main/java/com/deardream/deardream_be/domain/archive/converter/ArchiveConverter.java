@@ -17,13 +17,6 @@ public class ArchiveConverter {
 
     private final PostImageService postImageService;
 
-    // ArchiveResponseDto로 변환하는 메서드
-    // public ArchiveResponseDto toArchiveResponseDto(MonthlyArchive archive) {
-    //     return ArchiveResponseDto.builder()
-    //             .yearMonthType(archive.getYearMonthType())
-    //             .pdfUrl(archive.getPdfUrl())
-    //             .build();
-    // }
 
     public ArchiveResponseDto toArchiveResponse(MonthlyArchive archive) {
         String yearMonth = archive.getArchiveYear() + "년" + archive.getArchiveMonth() + "월";
