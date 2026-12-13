@@ -1,0 +1,126 @@
+{
+  "title": "DearDream Local Overview",
+  "uid": "deardream-overview",
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "time": { "from": "now-30m", "to": "now" },
+  "panels": [
+    { "id": 1, "type": "row", "title": "JVM / GC", "collapsed": false, "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 }, "panels": [] },
+    {
+      "id": 2, "type": "timeseries", "title": "JVM Heap Used (by pool)",
+      "datasource": "Prometheus", "gridPos": { "h": 8, "w": 12, "x": 0, "y": 1 },
+      "targets": [{ "expr": "jvm_memory_used_bytes{area=\"heap\"}", "legendFormat": "{{id}}" }]
+    },
+    {
+      "id": 3, "type": "timeseries", "title": "GC Pause Time (rate)",
+      "datasource": "Prometheus", "gridPos": { "h": 8, "w": 12, "x": 12, "y": 1 },
+      "targets": [{ "expr": "rate(jvm_gc_pause_seconds_sum[1m])", "legendFormat": "gc pause/sec" }]
+    },
+
+    { "id": 4, "type": "row", "title": "Process / OS", "collapsed": false, "gridPos": { "h": 1, "w": 24, "x": 0, "y": 9 }, "panels": [] },
+    {
+      "id": 5, "type": "timeseries", "title": "Process CPU %",
+      "datasource": "Prometheus", "gridPos": { "h": 8, "w": 8, "x": 0, "y": 10 },
+      "targets": [{ "expr": "process_cpu_usage * 100", "legendFormat": "process cpu %" }]
+    },
+    {
+      "id": 6, "type": "timeseries", "title": "OS Memory (node-exporter)",
+      "description": "Mac에서 Docker Desktop으로 띄우면 실제 macOS가 아니라 Docker Desktop 내부 리눅스 VM의 메모리가 보임 — 실제 호스트 OS 수치는 실제 리눅스(OCI VM)에 배포했을 때만 정확함.",
+      "datasource": "Prometheus", "gridPos": { "h": 8, "w": 8, "x": 8, "y": 10 },
+      "targets": [
+        { "expr": "node_memory_MemTotal_bytes", "legendFormat": "total" },
+        { "expr": "node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes", "legendFormat": "used" }
+      ]
+    },
+    {
+      "id": 7, "type": "timeseries", "title": "Container Memory RSS (cAdvisor)",
+      "description": "앱이 컨테이너로 떠 있을 때만 값이 보임. Mac Docker Desktop에서는 cAdvisor가 컨테이너 이름(name/image 라벨)을 못 읽어서 id(컨테이너 해시)로만 구분됨 — 실제 Linux(OCI VM)에 올리면 name 라벨까지 정상적으로 잡힘.",
+      "datasource": "Prometheus", "gridPos": { "h": 8, "w": 8, "x": 16, "y": 10 },
+      "targets": [{ "expr": "container_memory_rss{id=~\"/docker/.{12,}\"}", "legendFormat": "{{id}}" }]
+    },
+
+    { "id": 8, "type": "row", "title": "API", "collapsed": false, "gridPos": { "h": 1, "w": 24, "x": 0, "y": 18 }, "panels": [] },
+    {
+      "id": 9, "type": "timeseries", "title": "API 응답시간 p95 (uri별)",
+      "datasource": "Prometheus", "gridPos": { "h": 8, "w": 12, "x": 0, "y": 19 },
+      "targets": [{ "expr": "histogram_quantile(0.95, sum(rate(http_server_requests_seconds_bucket[1m])) by (le, uri))", "legendFormat": "{{uri}}" }]
+    },
+    {
+      "id": 10, "type": "timeseries", "title": "API 요청 수 (uri별, rate)",
+      "datasource": "Prometheus", "gridPos": { "h": 8, "w": 12, "x": 12, "y": 19 },
+      "targets": [{ "expr": "sum(rate(http_server_requests_seconds_count[1m])) by (uri)", "legendFormat": "{{uri}}" }]
+    },
+
+    { "id": 11, "type": "row", "title": "DB", "collapsed": false, "gridPos": { "h": 1, "w": 24, "x": 0, "y": 27 }, "panels": [] },
+    {
+      "id": 12, "type": "timeseries", "title": "HikariCP 커넥션 (active/idle)",
+      "datasource": "Prometheus", "gridPos": { "h": 8, "w": 12, "x": 0, "y": 28 },
+      "targets": [
+        { "expr": "hikaricp_connections_active", "legendFormat": "active" },
+        { "expr": "hikaricp_connections_idle", "legendFormat": "idle" }
+      ]
+    },
+    {
+      "id": 13, "type": "timeseries", "title": "MySQL Threads Connected",
+      "datasource": "Prometheus", "gridPos": { "h": 8, "w": 12, "x": 12, "y": 28 },
+      "targets": [{ "expr": "mysql_global_status_threads_connected", "legendFormat": "threads_connected" }]
+    },
+
+    { "id": 14, "type": "row", "title": "Archive Batch", "collapsed": false, "gridPos": { "h": 1, "w": 24, "x": 0, "y": 36 }, "panels": [] },
+    {
+      "id": 15, "type": "stat", "title": "배치 진행 중 (0/1)",
+      "datasource": "Prometheus", "gridPos": { "h": 8, "w": 6, "x": 0, "y": 37 },
+      "targets": [{ "expr": "archive_batch_in_progress" }]
+    },
+    {
+      "id": 16, "type": "stat", "title": "배치 처리 시간 (최근, 초)",
+      "datasource": "Prometheus", "gridPos": { "h": 8, "w": 6, "x": 6, "y": 37 },
+      "targets": [{ "expr": "archive_batch_duration_seconds_max" }]
+    },
+    {
+      "id": 17, "type": "timeseries", "title": "family 성공/실패 (rate)",
+      "description": "재시도 로직은 아직 없음 — '재시도' 카운트는 항상 0. Spring Batch 도입 시 추가 예정.",
+      "datasource": "Prometheus", "gridPos": { "h": 8, "w": 6, "x": 12, "y": 37 },
+      "targets": [
+        { "expr": "rate(archive_batch_family_total{result=\"success\"}[5m])", "legendFormat": "success" },
+        { "expr": "rate(archive_batch_family_total{result=\"failure\"}[5m])", "legendFormat": "failure" }
+      ]
+    },
+    {
+      "id": 18, "type": "timeseries", "title": "스케줄러 스레드 (active/queued)",
+      "description": "ArchiveScheduler와 SubscriptionScheduler가 공유하는 단일 스레드풀 — queued가 뜨면 블로킹 중이라는 뜻.",
+      "datasource": "Prometheus", "gridPos": { "h": 8, "w": 6, "x": 18, "y": 37 },
+      "targets": [
+        { "expr": "executor_active_threads{name=\"taskScheduler\"}", "legendFormat": "active" },
+        { "expr": "executor_queued_tasks{name=\"taskScheduler\"}", "legendFormat": "queued" }
+      ]
+    },
+
+    { "id": 19, "type": "row", "title": "Redis", "collapsed": false, "gridPos": { "h": 1, "w": 24, "x": 0, "y": 45 }, "panels": [] },
+    {
+      "id": 20, "type": "timeseries", "title": "Redis Connected Clients",
+      "datasource": "Prometheus", "gridPos": { "h": 8, "w": 6, "x": 0, "y": 46 },
+      "targets": [{ "expr": "redis_connected_clients" }]
+    },
+    {
+      "id": 21, "type": "timeseries", "title": "Redis Memory Used",
+      "datasource": "Prometheus", "gridPos": { "h": 8, "w": 6, "x": 6, "y": 46 },
+      "targets": [{ "expr": "redis_memory_used_bytes" }]
+    },
+    {
+      "id": 22, "type": "timeseries", "title": "Redis Hit/Miss (rate)",
+      "datasource": "Prometheus", "gridPos": { "h": 8, "w": 6, "x": 12, "y": 46 },
+      "targets": [
+        { "expr": "rate(redis_keyspace_hits_total[1m])", "legendFormat": "hits" },
+        { "expr": "rate(redis_keyspace_misses_total[1m])", "legendFormat": "misses" }
+      ]
+    },
+    {
+      "id": 23, "type": "timeseries", "title": "Redis Evicted Keys (rate)",
+      "datasource": "Prometheus", "gridPos": { "h": 8, "w": 6, "x": 18, "y": 46 },
+      "targets": [{ "expr": "rate(redis_evicted_keys_total[1m])" }]
+    }
+  ]
+}
