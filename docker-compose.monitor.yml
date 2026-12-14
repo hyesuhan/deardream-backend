@@ -1,0 +1,58 @@
+# 로컬 전용 모니터링 스택. 앱 자체는 여기 포함 안 함 —
+# ./gradlew bootRun(또는 다른 compose)으로 떠 있는 앱/DB/Redis를 그냥 스크랩만 한다.
+# 전제: docker-compose.test.yml로 mysql-test(3307), redis-test(6380)가 떠 있고,
+# 앱은 host의 8080 포트에서 /actuator/prometheus를 노출하고 있을 것.
+services:
+  prometheus:
+    image: prom/prometheus:latest
+    volumes:
+      - ./monitor/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  grafana:
+    image: grafana/grafana:latest
+    depends_on:
+      - prometheus
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+    volumes:
+      - ./monitor/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitor/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports:
+      - "3000:3000"
+
+  redis-exporter:
+    image: oliver006/redis_exporter:latest
+    environment:
+      REDIS_ADDR: "redis://host.docker.internal:6380"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  mysqld-exporter:
+    image: prom/mysqld-exporter:latest
+    volumes:
+      - ./monitor/mysqld-exporter/.my.cnf:/.my.cnf:ro
+    command:
+      - "--config.my-cnf=/.my.cnf"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  # 앱이 컨테이너로 떠 있을 때만 의미 있음 (bootRun으로 로컬 직접 실행이면 비어있음).
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:latest
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+
+  # Mac에서는 Docker Desktop 내부 VM 기준 수치임 — 실제 macOS 호스트 값이 아님.
+  # 실제 OCI VM(Linux)에 그대로 올리면 정확한 호스트 OS 지표가 됨.
+  node-exporter:
+    image: prom/node-exporter:latest

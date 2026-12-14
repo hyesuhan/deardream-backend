@@ -346,7 +346,7 @@ public class PostService {
                     .postId(post.getId())
                     .authorId(isAuthorDeleted ? null : author.getId())
                     .authorName(isAuthorDeleted ? "탈퇴한 유저" : post.getAuthor().getName())
-                    .relations(isAuthorDeleted
+                    .relations(isAuthorDeleted || author.getRelation() == null
                             ? null
                             : (author.getRelation() != Relation.OTHER
                             ? author.getRelation().getDescription()

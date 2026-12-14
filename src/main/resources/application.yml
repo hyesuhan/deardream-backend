@@ -11,4 +11,11 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,metrics
+        include: health,metrics,prometheus
+  metrics:
+    tags:
+      application: deardream-be
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+        archive.batch.duration: true
