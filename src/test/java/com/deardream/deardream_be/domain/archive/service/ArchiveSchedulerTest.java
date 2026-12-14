@@ -4,9 +4,10 @@ import com.deardream.deardream_be.domain.archive.dto.ArchiveInfoDto;
 import com.deardream.deardream_be.domain.family.repository.FamilyRepository;
 import com.deardream.deardream_be.domain.post.dto.PostResponseDto;
 import com.deardream.deardream_be.domain.post.service.PostService;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
@@ -34,8 +35,12 @@ class ArchiveSchedulerTest {
     @Mock PdfRender pdfRender;
     @Mock ArchiveService archiveService;
 
-    @InjectMocks
     ArchiveScheduler scheduler;
+
+    @BeforeEach
+    void setUp() {
+        scheduler = new ArchiveScheduler(familyRepository, postService, pdfRender, archiveService, new SimpleMeterRegistry());
+    }
 
     @Test
     void testArchive_processes_every_family_not_just_the_first() throws Exception {
