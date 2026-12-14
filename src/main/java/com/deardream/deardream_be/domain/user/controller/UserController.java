@@ -1,6 +1,6 @@
 package com.deardream.deardream_be.domain.user.controller;
 
-import com.deardream.deardream_be.domain.auth.service.AuthService;
+import com.deardream.deardream_be.domain.auth.application.service.AuthService;
 import com.deardream.deardream_be.domain.jwt.CustomUserDetails;
 import com.deardream.deardream_be.domain.jwt.JwtUtil;
 import com.deardream.deardream_be.domain.user.dto.RegisterResponseDto;
@@ -9,12 +9,11 @@ import com.deardream.deardream_be.domain.user.dto.UserResponseDto;
 import com.deardream.deardream_be.domain.user.service.UserService;
 import com.deardream.deardream_be.domain.user.service.UserServiceWithdraw;
 import com.deardream.deardream_be.global.apiPayload.ApiResponse;
-import com.deardream.deardream_be.domain.auth.exception.AuthErrorCode;
+import com.deardream.deardream_be.domain.auth.application.exception.AuthErrorCode;
 import com.deardream.deardream_be.global.apiPayload.code.status.SuccessStatus;
 import com.deardream.deardream_be.global.apiPayload.exception.GeneralException;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import lombok.Value;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.Authentication;

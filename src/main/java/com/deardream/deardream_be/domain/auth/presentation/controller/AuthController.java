@@ -1,10 +1,10 @@
-package com.deardream.deardream_be.domain.auth.controller;
+package com.deardream.deardream_be.domain.auth.presentation.controller;
 
-import com.deardream.deardream_be.domain.auth.dto.KakaoLoginResponseDto;
-import com.deardream.deardream_be.domain.auth.service.AuthService;
-import com.deardream.deardream_be.domain.auth.util.WhiteRedirectUriList;
+import com.deardream.deardream_be.domain.auth.application.dto.KakaoLoginResponseDto;
+import com.deardream.deardream_be.domain.auth.application.service.AuthService;
+import com.deardream.deardream_be.domain.auth.application.util.WhiteRedirectUriList;
 import com.deardream.deardream_be.global.apiPayload.ApiResponse;
-import com.deardream.deardream_be.domain.auth.exception.AuthErrorCode;
+import com.deardream.deardream_be.domain.auth.application.exception.AuthErrorCode;
 import com.deardream.deardream_be.global.apiPayload.exception.GeneralException;
 import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;

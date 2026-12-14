@@ -1,31 +1,21 @@
-package com.deardream.deardream_be.domain.auth.service;
+package com.deardream.deardream_be.domain.auth.application.service;
 
-import com.deardream.deardream_be.domain.auth.dto.KakaoDto;
-import com.deardream.deardream_be.domain.auth.dto.KakaoLoginResponseDto;
-import com.deardream.deardream_be.domain.auth.util.KakaoUtil;
+import com.deardream.deardream_be.domain.auth.application.dto.KakaoDto;
+import com.deardream.deardream_be.domain.auth.application.dto.KakaoLoginResponseDto;
+import com.deardream.deardream_be.domain.auth.application.util.KakaoUtil;
 //import com.deardream.deardream_be.domain.jwt.util.JwtUtil;
 import com.deardream.deardream_be.domain.jwt.JwtUtil;
-import com.deardream.deardream_be.domain.user.Role;
 import com.deardream.deardream_be.domain.user.entity.User;
 import com.deardream.deardream_be.domain.user.repository.UserRepository;
-import com.deardream.deardream_be.domain.auth.exception.AuthErrorCode;
+import com.deardream.deardream_be.domain.auth.application.exception.AuthErrorCode;
 import com.deardream.deardream_be.domain.user.exception.UserErrorCode;
 import com.deardream.deardream_be.global.apiPayload.exception.GeneralException;
 import com.deardream.deardream_be.global.util.RedisUtil;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.client.RestTemplate;
-import org.springframework.web.util.UriComponents;
-import org.springframework.web.util.UriComponentsBuilder;
-
-import java.util.Map;
 
 @Slf4j
 @Service

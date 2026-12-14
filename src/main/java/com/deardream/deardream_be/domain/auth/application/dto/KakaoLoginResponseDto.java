@@ -1,4 +1,4 @@
-package com.deardream.deardream_be.domain.auth.dto;
+package com.deardream.deardream_be.domain.auth.application.dto;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.AllArgsConstructor;

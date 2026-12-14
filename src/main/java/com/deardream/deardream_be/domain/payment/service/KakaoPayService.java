@@ -17,7 +17,7 @@ import com.deardream.deardream_be.domain.payment.dto.response.KakaoSubscriptionI
 import com.deardream.deardream_be.domain.payment.dto.response.KakaoSubscriptionResponse;
 import com.deardream.deardream_be.domain.payment.exception.PaymentErrorCode;
 import com.deardream.deardream_be.domain.payment.exception.PaymentException;
-import com.deardream.deardream_be.domain.auth.exception.AuthErrorCode;
+import com.deardream.deardream_be.domain.auth.application.exception.AuthErrorCode;
 import com.deardream.deardream_be.domain.family.exception.FamilyErrorCode;
 import com.deardream.deardream_be.domain.payment.util.KakaoPayRedirectUriList;
 import com.deardream.deardream_be.domain.user.repository.UserRepository;

@@ -1,4 +1,4 @@
-package com.deardream.deardream_be.domain.auth.exception;
+package com.deardream.deardream_be.domain.auth.application.exception;
 
 import com.deardream.deardream_be.global.apiPayload.code.BaseErrorCode;
 import com.deardream.deardream_be.global.apiPayload.code.errorDto.ReasonDTO;

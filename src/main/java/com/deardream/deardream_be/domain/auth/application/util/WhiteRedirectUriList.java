@@ -1,4 +1,4 @@
-package com.deardream.deardream_be.domain.auth.util;
+package com.deardream.deardream_be.domain.auth.application.util;
 
 import java.util.Set;
 

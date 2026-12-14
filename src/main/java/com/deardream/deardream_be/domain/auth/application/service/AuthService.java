@@ -1,7 +1,6 @@
-package com.deardream.deardream_be.domain.auth.service;
+package com.deardream.deardream_be.domain.auth.application.service;
 
-import com.deardream.deardream_be.domain.auth.dto.KakaoLoginResponseDto;
-import com.deardream.deardream_be.domain.user.entity.User;
+import com.deardream.deardream_be.domain.auth.application.dto.KakaoLoginResponseDto;
 import jakarta.servlet.http.HttpServletRequest;
 
 public interface AuthService {

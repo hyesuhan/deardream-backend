@@ -1,13 +1,11 @@
-package com.deardream.deardream_be.domain.auth.util;
+package com.deardream.deardream_be.domain.auth.application.util;
 
-import com.deardream.deardream_be.domain.auth.dto.KakaoDto;
+import com.deardream.deardream_be.domain.auth.application.dto.KakaoDto;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.http.*;
-import org.springframework.scheduling.config.ScheduledTaskHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
