@@ -28,6 +28,9 @@ public class PostImage {
 
     private String s3Url;
 
+    @Column(name = "sort_order", nullable = false)
+    private Integer sortOrder;
+
     @ManyToOne
     @JoinColumn(name = "post_id", nullable = false)
     private Post post;

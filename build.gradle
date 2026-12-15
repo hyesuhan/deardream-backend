@@ -23,7 +23,19 @@ repositories {
 	mavenCentral()
 }
 
+dependencyManagement {
+	imports {
+		mavenBom "org.springframework.modulith:spring-modulith-bom:1.4.1"
+	}
+}
+
 dependencies {
+	implementation 'org.springframework.modulith:spring-modulith-starter-core'
+	testImplementation 'org.springframework.modulith:spring-modulith-starter-test'
+
+	// UUIDv7 생성 (Hibernate 6.6엔 UuidGenerator.Style.VERSION_7가 없어서 앱단에서 직접 생성)
+	implementation 'com.github.f4b6a3:uuid-creator:6.1.1'
+
 	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
 	implementation 'org.springframework.boot:spring-boot-starter-web'
 	implementation 'org.springframework.boot:spring-boot-starter-actuator'
