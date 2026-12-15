@@ -37,7 +37,6 @@ public class S3Config {
     @Value("${cloudfront.domain-id}")
     private String cloudFrontDomainId;
 
-    // AWS SDK에서 제공하는 S3 클라이언트 생성 후 다른 서비스에서 주입
     @Bean
     public AmazonS3Client amazonS3Client(){
         BasicAWSCredentials credentials = new BasicAWSCredentials(accessKey, secretKey);

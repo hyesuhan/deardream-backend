@@ -10,7 +10,7 @@ import com.deardream.deardream_be.domain.user.repository.UserRepository;
 import com.deardream.deardream_be.domain.auth.application.exception.AuthErrorCode;
 import com.deardream.deardream_be.domain.user.exception.UserErrorCode;
 import com.deardream.deardream_be.global.apiPayload.exception.GeneralException;
-import com.deardream.deardream_be.global.util.RedisUtil;
+import com.deardream.deardream_be.global.config.RedisConfig;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -26,7 +26,7 @@ public class AuthServiceImplementation implements AuthService {
     private final KakaoUtil kakaoUtil;
     private final JwtUtil jwtUtil;
     private final UserRepository userRepository;
-    private final RedisUtil redisUtil;
+    private final RedisConfig redisConfig;
     private final long REFRESH_EXP_TIME = 1000 * 60 * 60 * 24 * 7L;     // 7일
 
 
@@ -63,7 +63,7 @@ public class AuthServiceImplementation implements AuthService {
 
             newAccessToken = jwtUtil.createAccessToken(entity.getKakaoId(), entity.getRole(), entity.getId());
             newRefreshToken = jwtUtil.createRefreshToken(entity.getKakaoId(), entity.getRole(), entity.getId());
-            redisUtil.setDataExpire("refresh:" + kakaoId, newRefreshToken, REFRESH_EXP_TIME);
+            redisConfig.setDataExpire("refresh:" + kakaoId, newRefreshToken, REFRESH_EXP_TIME);
         }
 
         // 임시 토큰 발급(유저 등록 전용)
@@ -114,7 +114,7 @@ public class AuthServiceImplementation implements AuthService {
         String redisKey = "refresh:" + kakaoId;
 
         // 4. redis에 저장된 리프레시 토큰과 비교
-        String storedRefreshToken = redisUtil.getData(redisKey);
+        String storedRefreshToken = redisConfig.getData(redisKey);
         if (storedRefreshToken == null || !storedRefreshToken.equals(refreshToken)) {
             log.error("[Reissue] 저장된 토큰과 불일치 또는 만료 (탈취 위험). kakaoId: {}", kakaoId);
             throw new GeneralException(AuthErrorCode._TOKEN_INVALID);
@@ -129,8 +129,8 @@ public class AuthServiceImplementation implements AuthService {
         String newRefreshToken = jwtUtil.createRefreshToken(user.getKakaoId(), user.getRole(), user.getId());
 
         // 7. Redis 갱신 (기존 리프레시 토큰 삭제 후 새 토큰 저장)
-        redisUtil.deleteData(redisKey);
-        redisUtil.setDataExpire(redisKey, newRefreshToken, REFRESH_EXP_TIME);
+        redisConfig.deleteData(redisKey);
+        redisConfig.setDataExpire(redisKey, newRefreshToken, REFRESH_EXP_TIME);
 
         // 8. DTO 반환
         log.info("[Reissue] 새 토큰 발급 완료 for kakaoId={}", user.getKakaoId());
@@ -152,7 +152,7 @@ public class AuthServiceImplementation implements AuthService {
         Long kakaoId = jwtUtil.getKakaoId(accessToken);
 
         // 2. refresh 토큰/인증정보 redis에서 삭제
-        redisUtil.deleteData("refresh:" + kakaoId);
+        redisConfig.deleteData("refresh:" + kakaoId);
 
     }
 

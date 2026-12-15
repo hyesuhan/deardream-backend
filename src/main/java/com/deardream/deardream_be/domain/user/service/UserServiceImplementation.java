@@ -16,9 +16,8 @@ import com.deardream.deardream_be.domain.family.exception.FamilyErrorCode;
 import com.deardream.deardream_be.global.apiPayload.exception.GeneralException;
 import com.deardream.deardream_be.global.common.UploadResult;
 import com.deardream.deardream_be.global.config.S3Config;
-import com.deardream.deardream_be.global.util.RedisUtil;
+import com.deardream.deardream_be.global.config.RedisConfig;
 import lombok.RequiredArgsConstructor;
-import org.springframework.boot.autoconfigure.cache.CacheProperties;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -31,7 +30,7 @@ public class UserServiceImplementation implements UserService {
     private final S3Config s3Config;
     private final UserRepository userRepository;
     private final FamilyRepository familyRepository;
-    private final RedisUtil redisUtil;
+    private final RedisConfig redisConfig;
     private final JwtUtil jwtUtil;
     private final long REFRESH_EXP_TIME = 1000 * 60 * 60 * 24 * 7L;
     private final PostImageService postImageService;
@@ -96,7 +95,7 @@ public class UserServiceImplementation implements UserService {
         String refreshToken = jwtUtil.createRefreshToken(user.getKakaoId(), user.getRole(), user.getId());
 
         // 5. redis에 리프레시 토큰 저장
-        redisUtil.setDataExpire("refresh:" + kakaoId, refreshToken, REFRESH_EXP_TIME);
+        redisConfig.setDataExpire("refresh:" + kakaoId, refreshToken, REFRESH_EXP_TIME);
 
         // 6) 응답 DTO 생성
         return RegisterResponseDto.builder()

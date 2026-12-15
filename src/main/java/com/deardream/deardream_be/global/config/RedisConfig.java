@@ -1,4 +1,4 @@
-package com.deardream.deardream_be.global.util;
+package com.deardream.deardream_be.global.config;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -8,7 +8,7 @@ import java.util.concurrent.TimeUnit;
 
 @Component
 @RequiredArgsConstructor
-public class RedisUtil {
+public class RedisConfig {
 
     private final StringRedisTemplate redisTemplate;
 

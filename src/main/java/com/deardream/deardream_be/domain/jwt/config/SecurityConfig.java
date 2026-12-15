@@ -1,4 +1,4 @@
-package com.deardream.deardream_be.global.config;
+package com.deardream.deardream_be.domain.jwt.config;
 
 import com.deardream.deardream_be.domain.jwt.JwtAuthenticationFilter;
 import com.deardream.deardream_be.domain.jwt.JwtUtil;
